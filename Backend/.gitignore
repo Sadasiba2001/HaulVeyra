@@ -1,0 +1,150 @@
+# ==========================================
+# Environment Variables and Secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+client_secret*.json
+secrets.json
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+.python-version
+pip-log.txt
+pip-delete-this-directory.txt
+build/
+dist/
+
+# ==========================================
+# Python Virtual Environments
+# ==========================================
+venv/
+.venv/
+env/
+ENV/
+virtualenv/
+
+# ==========================================
+# Django
+# ==========================================
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
+media/
+staticfiles/
+static_root/
+
+# ==========================================
+# Python Testing and Code Quality
+# ==========================================
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.pyright/
+.hypothesis/
+
+# ==========================================
+# Node.js
+# ==========================================
+node_modules/
+.npm/
+.pnpm-store/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# React, Vite and TypeScript
+# ==========================================
+dist/
+dist-ssr/
+.vite/
+.vite-temp/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+coverage/
+*.local
+
+# ==========================================
+# Deployment
+# ==========================================
+.vercel/
+.netlify/
+.render/
+
+# ==========================================
+# Testing and Browser Automation
+# ==========================================
+playwright-report/
+playwright/.cache/
+playwright/.auth/
+test-results/
+cypress/screenshots/
+cypress/videos/
+
+# ==========================================
+# Application Cache and Temporary Files
+# ==========================================
+.cache/
+cache/
+tmp/
+temp/
+logs/
+*.tmp
+*.temp
+*.pid
+*.pid.lock
+
+# ==========================================
+# IDEs and Editors
+# ==========================================
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.history/
+
+# ==========================================
+# Operating System Files
+# ==========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Thumbs.db:encryptable
+Desktop.ini
+$RECYCLE.BIN/
+
+# ==========================================
+# Local AI Development Tools
+# ==========================================
+.claude/settings.local.json
+.claude/worktrees/
