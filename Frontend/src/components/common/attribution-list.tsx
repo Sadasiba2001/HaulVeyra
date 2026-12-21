@@ -1,8 +1,22 @@
+import { cn } from '@/lib/utils'
 import type { Attribution } from '@/types/api'
 
-export function AttributionList({ attributions }: { attributions: Attribution[] }) {
+interface AttributionListProps {
+  attributions: Attribution[]
+  label?: string
+  className?: string
+}
+
+export function AttributionList({
+  attributions,
+  label = 'Data credits',
+  className,
+}: AttributionListProps) {
   return (
-    <ul aria-label="Data credits" className="flex flex-wrap gap-x-3 text-xs text-muted-foreground">
+    <ul
+      aria-label={label}
+      className={cn('flex flex-wrap gap-x-3 text-xs text-muted-foreground', className)}
+    >
       {attributions.map(({ text, url }) => (
         <li key={`${text}${url}`}>
           <a

@@ -26,6 +26,32 @@
   --risk-no-travel: #ce96ff;
   --risk-unknown: #b8b5af;
   --risk-symbol-detail: #17181b;
+  --risk-outline: transparent;
+
+  --accent-text: #ff5a1f;
+
+  --map-land: #242426;
+  --map-landcover: #282829;
+  --map-water: #18191b;
+  --map-road-minor: #333336;
+  --map-road-major: #434346;
+  --map-road-motorway: #575659;
+  --map-boundary: #63615e;
+  --map-label: #b8b5af;
+  --map-label-halo: #1c1d1f;
+  --map-route: #ece8e1;
+  --map-route-casing: #0f1012;
+  --map-route-alternative: #b8b5af;
+
+  --weather-wind-weak: #7a634b;
+  --weather-wind-medium: #b98f5c;
+  --weather-wind-strong: #fce9c4;
+  --weather-rain-weak: #5d6f48;
+  --weather-rain-medium: #8aa84f;
+  --weather-rain-strong: #ecf7a3;
+  --weather-snow-weak: #706d6b;
+  --weather-snow-medium: #aaa7a2;
+  --weather-snow-strong: #ffffff;
 }
 
 .light {
@@ -46,4 +72,30 @@
   --input: #75726c;
   --ring: #17181b;
   --risk-unknown: #75726c;
+  --risk-outline: #17181b;
+
+  --accent-text: #17181b;
+
+  --map-land: #f3f0ea;
+  --map-landcover: #ebe7de;
+  --map-water: #d2ccc1;
+  --map-road-minor: #e1dcd2;
+  --map-road-major: #d0c9bc;
+  --map-road-motorway: #b8b0a2;
+  --map-boundary: #918b80;
+  --map-label: #4b4945;
+  --map-label-halo: #f6f4ef;
+  --map-route: #17181b;
+  --map-route-casing: #fbfaf7;
+  --map-route-alternative: #65625c;
+
+  --weather-wind-weak: #e8d3ab;
+  --weather-wind-medium: #ad7b40;
+  --weather-wind-strong: #4a2b0e;
+  --weather-rain-weak: #d2deac;
+  --weather-rain-medium: #718f38;
+  --weather-rain-strong: #293b10;
+  --weather-snow-weak: #c6c2ba;
+  --weather-snow-medium: #7e7a74;
+  --weather-snow-strong: #262525;
 }

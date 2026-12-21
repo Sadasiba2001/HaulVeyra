@@ -1,7 +1,7 @@
 import { formatMiles, formatZonedTime } from '@/lib/format'
 import type { RankedRoute } from '@/types/trip-plan'
 import { getRiskMiles } from '../utils/route-display'
-import { Metric } from './metric'
+import { Metric } from '@/components/common/metric'
 import { WeatherCoverage } from './weather-coverage'
 
 interface RouteMetricsProps {

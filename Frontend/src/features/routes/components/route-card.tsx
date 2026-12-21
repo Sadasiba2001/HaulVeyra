@@ -16,6 +16,7 @@ interface RouteCardProps {
   isReasonShown: boolean
   arrivalTimeZone: string
   onSelect: (routeId: string) => void
+  onHover: (routeId: string | null) => void
 }
 
 function describeExclusion({ message, checkpoint_count: count }: ExclusionReason): string {
@@ -30,12 +31,15 @@ export function RouteCard({
   isReasonShown,
   arrivalTimeZone,
   onSelect,
+  onHover,
 }: RouteCardProps) {
   const { risk_summary: summary } = route
   const number = formatRouteNumber(route.id)
 
   return (
     <li
+      onMouseEnter={() => onHover(route.id)}
+      onMouseLeave={() => onHover(null)}
       className={cn(
         'relative grid gap-3 rounded-xl border bg-card p-3.5 transition-colors has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-2 has-[button:focus-visible]:outline-ring',
         isSelected ? 'border-primary bg-card-selected' : 'hover:border-input',
@@ -61,7 +65,7 @@ export function RouteCard({
         </span>
         <span>{formatMiles(route.distance_miles)}</span>
       </p>
-      <RouteMetrics route={route} arrivalTimeZone={arrivalTimeZone} />
+      {isSelected && <RouteMetrics route={route} arrivalTimeZone={arrivalTimeZone} />}
       <RiskDistributionBar distribution={summary.risk_distribution} />
       <div className="grid gap-1 text-[0.8125rem] text-muted-foreground empty:hidden">
         {isReasonShown && <p>{humanizeRouteIds(route.recommendation_reason)}</p>}

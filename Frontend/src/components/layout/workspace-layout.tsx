@@ -1,21 +1,26 @@
 import type { ReactNode } from 'react'
+import { DESKTOP_QUERY, TABLET_QUERY } from '@/config/breakpoints'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { AppHeader } from './app-header'
 import { MobileSheet } from './mobile-sheet'
 import { TripDrawer } from './trip-drawer'
 import { TripSidebar } from './trip-sidebar'
 
-const DESKTOP_QUERY = '(min-width: 64rem)'
-const TABLET_QUERY = '(min-width: 48rem)'
-
 interface WorkspaceLayoutProps {
   panelTitle: string
   panel: ReactNode
   status: ReactNode
+  isPanelHidden: boolean
   children: ReactNode
 }
 
-export function WorkspaceLayout({ panelTitle, panel, status, children }: WorkspaceLayoutProps) {
+export function WorkspaceLayout({
+  panelTitle,
+  panel,
+  status,
+  isPanelHidden,
+  children,
+}: WorkspaceLayoutProps) {
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
   const isTabletOrWider = useMediaQuery(TABLET_QUERY)
   const isTablet = isTabletOrWider && !isDesktop
@@ -27,9 +32,17 @@ export function WorkspaceLayout({ panelTitle, panel, status, children }: Workspa
         status={status}
       />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        {isDesktop && <TripSidebar title={panelTitle}>{panel}</TripSidebar>}
+        {isDesktop && (
+          <TripSidebar title={panelTitle} isHidden={isPanelHidden}>
+            {panel}
+          </TripSidebar>
+        )}
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
-        {!isTabletOrWider && <MobileSheet title={panelTitle}>{panel}</MobileSheet>}
+        {!isTabletOrWider && (
+          <MobileSheet title={panelTitle} isHidden={isPanelHidden}>
+            {panel}
+          </MobileSheet>
+        )}
       </div>
     </div>
   )

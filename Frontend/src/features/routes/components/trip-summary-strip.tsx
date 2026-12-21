@@ -33,7 +33,7 @@ export function TripSummaryStrip() {
   return (
     <section
       aria-label="Selected route summary"
-      className="shrink-0 bg-primary px-4 py-3 text-primary-foreground md:px-6 md:py-4"
+      className="shrink-0 bg-primary px-4 py-3 text-primary-foreground md:px-6 md:py-4 short:hidden"
     >
       {isEditingTrip && (
         <p className="mb-2 text-sm font-bold">
@@ -51,7 +51,7 @@ export function TripSummaryStrip() {
             )}
           >
             <dt className="font-mono text-xs uppercase">{label}</dt>
-            <dd className="font-heading text-base font-bold whitespace-nowrap md:text-lg xl:text-3xl">
+            <dd className="font-heading text-base font-bold whitespace-nowrap md:text-lg xl:text-2xl 2xl:text-3xl">
               {value}
             </dd>
           </div>

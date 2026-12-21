@@ -130,12 +130,14 @@ describe('route comparison', () => {
 
     expect(within(getCard('01')).getByText('Provisional')).toBeVisible()
     expect(within(getCard('02')).getByText('Incomplete weather')).toBeVisible()
-    expect(getCard('02')).toHaveTextContent('62.5%')
-    expect(getCard('02')).toHaveTextContent('375 mi incomplete')
     expect(getCard('02')).toHaveTextContent('Affects 15 checkpoints.')
     expect(screen.getAllByText('Route 02 has incomplete weather.')).toHaveLength(1)
     expect(screen.getByText('Only two distinct routes exist.')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Check missing data again' })).toBeVisible()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Select route 02' }))
+    expect(getCard('02')).toHaveTextContent('62.5%')
+    expect(getCard('02')).toHaveTextContent('375 mi incomplete')
   })
 
   it('lets the user inspect routes when none is recommended', async () => {

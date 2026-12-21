@@ -1,6 +1,6 @@
 # Frontend Integration
 
-This guide is for building a React and TypeScript client for the HaulVeyra backend. The frontend has not been started.
+This guide explains how a React and TypeScript client uses the HaulVeyra backend. The web application in [`Frontend/`](../Frontend/README.md) follows it.
 
 The full contract is in [BACKEND_API.md](BACKEND_API.md). This guide explains how to use it.
 
@@ -8,23 +8,24 @@ The full contract is in [BACKEND_API.md](BACKEND_API.md). This guide explains ho
 
 | Item | Value |
 |---|---|
-| Local base URL | `http://127.0.0.1:8000` |
+| Local base URL | `http://127.0.0.1:8001` for the web application; any free port works |
 | Prefix | `/api/v1/` |
 | Header for POST requests | `Content-Type: application/json` |
 | Authentication | None |
 
-- Keep the base URL in a frontend environment setting.
+- The web application reads the base URL from `VITE_API_BASE_URL`. The default is `/api/v1`, on the same origin.
 - Always include the trailing slash. Without it, POST requests fail.
 - Provider API keys stay on the backend. The frontend never needs the TomTom routing or Geoapify key.
 
 ### CORS
 
-**CORS is not set up yet.** A browser will block requests from another origin, such as `http://localhost:5173`. `django-cors-headers` is listed in `requirements.txt`, but it is not enabled.
+**CORS is not set up.** A browser will block requests from another origin. `django-cors-headers` is listed in `requirements.txt`, but it is not enabled.
 
-There are two ways forward:
+The web application does not need it when both parts share one origin:
 
-- **During development**, let the Vite development server proxy `/api` to the backend. The browser then sees one origin.
-- **For separate domains**, enable CORS on the backend for the frontend's exact origin. Also expose the `Retry-After` and `X-Request-ID` headers, because browsers hide them from scripts by default.
+- **During development**, the Vite server forwards `/api` to `BACKEND_PROXY_TARGET`.
+- **In production**, let the web server send `/api` to the backend. This is the recommended setup.
+- **For separate domains**, set `VITE_API_BASE_URL` to the full API address, and enable CORS on the backend for the frontend's exact origin. Also expose the `Retry-After` and `X-Request-ID` headers, because browsers hide them from scripts by default.
 
 ### Timeouts
 
@@ -34,7 +35,7 @@ There are two ways forward:
 | Trip planning | 65 seconds |
 | Timeline | 65 seconds |
 
-The backend stops planning after 60 seconds, so a slightly longer client timeout lets its error message arrive. These values are suggestions.
+The backend stops planning after 60 seconds, so a slightly longer client timeout lets its error message arrive. These are the values the web application uses.
 
 ### Errors
 
@@ -245,6 +246,18 @@ When the form changes after planning, mark the shown result as out of date.
 **Large responses.** A cross-country trip is about 400 KB compressed and 1.6 MB as JSON. Keep it out of `localStorage`, decode each route once, and avoid rendering all checkpoints in a long list.
 
 **Safety text.** Show `limitations`. Never describe a route as safe; say that it has the lowest forecast risk of the routes compared.
+
+## In the web application
+
+| Topic | Location in `Frontend/src/` |
+|---|---|
+| HTTP client and errors | `lib/api/` |
+| Requests | `api/` folder of each feature |
+| Types | `types/` |
+| Route lines and map data | `features/map/utils/` |
+| Weather shading | `features/map/layers/` |
+| Reading one hour of the timeline | `features/weather/utils/` |
+| Selected route, checkpoint and hour | `stores/` |
 
 ## TypeScript types
 

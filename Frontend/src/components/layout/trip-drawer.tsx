@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { PanelLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { useWorkspaceStore } from '@/stores/workspace-store'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 interface TripDrawerProps {
@@ -10,8 +11,20 @@ interface TripDrawerProps {
 }
 
 export function TripDrawer({ title, children }: TripDrawerProps) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  useEffect(
+    () =>
+      useWorkspaceStore.subscribe(({ selectedCheckpointId }, previous) => {
+        if (selectedCheckpointId && selectedCheckpointId !== previous.selectedCheckpointId) {
+          setIsOpen(false)
+        }
+      }),
+    [],
+  )
+
   return (
-    <Sheet>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
           <SheetTrigger asChild>

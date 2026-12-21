@@ -1,6 +1,8 @@
 # Testing
 
-Last checked on 2026-12-21, with Python 3.13 on Windows.
+Last checked on 2026-12-21, with Python 3.13 and Node.js on Windows.
+
+**Backend**
 
 | Check | Result |
 |---|---|
@@ -8,11 +10,22 @@ Last checked on 2026-12-21, with Python 3.13 on Windows.
 | `python manage.py check` | No issues |
 | `python manage.py makemigrations --check --dry-run` | No changes detected |
 
+**Frontend**
+
+| Check | Result |
+|---|---|
+| `npm test` | 211 tests, all passing |
+| `npm run typecheck`, `npm run lint`, `npm run format:check` | No issues |
+| `npm run build` | Passes, with a warning that the separate map file is larger than 500 KB |
+| `npm audit` | No known vulnerabilities |
+
 Code coverage has not been measured.
 
 ## Running the tests
 
-From the `Backend` folder, with the virtual environment active and the [environment variables](SETUP_GUIDE.md#environment-variables) set:
+For the frontend, run `npm test` in the `Frontend` folder. It needs no backend, network or environment file.
+
+For the backend, from the `Backend` folder, with the virtual environment active and the [environment variables](SETUP_GUIDE.md#environment-variables) set:
 
 ```bash
 python manage.py test                                    # everything
@@ -23,7 +36,7 @@ python manage.py test src.apps.risk.tests.test_risk_engine   # one file
 
 The tests need no network, database or real API keys. The required variables can hold any valid values.
 
-## Organisation
+## Backend tests
 
 Each app keeps its tests in a `tests/` folder. `factories.py` files build test data and fake providers.
 
@@ -72,7 +85,57 @@ The TomTom, Valhalla, Geoapify, Photon and Open-Meteo tests use sample payloads.
 
 Paths are relative to `src/apps/` or `src/`.
 
+## Frontend tests
+
+The tests use Vitest and React Testing Library, and act like a user: they type, click and read the page. API responses are simulated. The map library is replaced by a simple stand-in, because the test environment has no WebGL.
+
+| Location in `Frontend/src/` | Tests | What they cover |
+|---|---|---|
+| `features/trip-planner` | 52 | Form, validation, location search, time zones, planning errors |
+| `features/map` | 39 | Route decoding, map data, weather shading, selection, map failures |
+| `lib` | 36 | API client, errors and formatting |
+| `features/weather` | 25 | Slider, playback, missing hours, one request for each trip |
+| `features/routes` | 15 | Comparison, recommendation and checkpoint details |
+| `config` | 15 | Environment and risk levels |
+| `components` | 21 | Layout, phone sheet, themes and shared components |
+| `app`, `features/connection` | 8 | Request retries and backend status |
+
+## Browser checks
+
+Run by hand on 2026-12-21 with the production build in Chrome, unless another browser is named.
+
+| Check | Result |
+|---|---|
+| Nine sizes from 360 x 800 to 1920 x 1080, in both themes | No sideways scrolling and no text below the contrast limit |
+| Layout at 125%, 150% and 200% zoom | Usable. The map is small at 200% |
+| No WebGL, map tiles blocked, timeline errors 429 and 503 | A clear message, and the routes stay visible |
+| Firefox | Trip, map, shading and slider displayed correctly |
+| WebKit, the engine of Safari | Page and controls work, and the map is drawn correctly inside its canvas. The test browser for Windows shows a blank map after a resize, also on a page without HaulVeyra code. **Check in real Safari** |
+
+### Speed
+
+A Seattle-Miami trip with 1,050 checkpoints, on a laptop with Intel UHD graphics. Times are for one frame; 16.7 ms is 60 frames a second.
+
+| Action | Typical | 95% within |
+|---|---|---|
+| Slider, playback, pan, zoom | 16.7 ms | 17.3 ms |
+| Slider, with the processor slowed 4 times | 83 ms | 200 ms |
+| Pan and zoom, slowed 4 times | 17 ms | 117 ms |
+
+Moving the slider sends no requests. Memory stayed at about 43 MB after ten repeated trips.
+
 ## Live tests
+
+### Through the web application
+
+| Trip | Cargo and interval | Result |
+|---|---|---|
+| Chicago-Denver | 42,000 lb, 50 mi | 3 routes, complete weather, recommendation, full timeline |
+| Detroit-Buffalo | 20,000 lb, 10 mi | 3 routes and a recommendation |
+| Miami-Key West | 35,000 lb, 25 mi | 1 route, with a warning that there are no others |
+| Seattle-Miami, a live response saved earlier and replayed | 42,000 lb, 10 mi | 3 routes, but the weather quota ran out: provisional recommendation, 60% timeline coverage |
+
+The trips below were sent directly to the API.
 
 These were run by hand on 2026-12-21 against a local development server and the real providers. They are not part of the test suite. Each value is one run, so times will vary.
 
@@ -119,7 +182,7 @@ With synthetic data, a trip of 1,023 checkpoints used at most 7 MB of additional
 
 ### Repeating a live test
 
-Start the server, then follow [Testing with Postman](SETUP_GUIDE.md#testing-with-postman). Live tests use your provider quotas, so keep them few. A Seattle-Miami trip at 10 miles needs about 960 weather locations, and the free limit is 600 a minute.
+Plan a trip in the web application, or start the server and follow [Testing with Postman](SETUP_GUIDE.md#testing-with-postman). Live tests use your provider quotas, so keep them few. A Seattle-Miami trip at 10 miles needs about 960 weather locations, and the free limit is 600 a minute.
 
 ## Not tested
 
@@ -128,6 +191,7 @@ Start the server, then follow [Testing with Postman](SETUP_GUIDE.md#testing-with
 - A production WSGI or ASGI server
 - A real reverse proxy or TLS certificate
 - Linux and macOS
+- Safari, real phones and tablets, and screen readers
 - Sustained load
 - A complete live trip on the Valhalla fallback. Only its route request was tried live, for Chicago-Indianapolis and Chicago-Denver.
 

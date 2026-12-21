@@ -1,70 +1,34 @@
-import type { ReactNode, SVGProps } from 'react'
+import type { SVGProps } from 'react'
+import { RISK_SHAPES, RISK_SHAPE_SIZE } from '@/config/risk-shapes'
+import type { RiskLevel } from '@/types/risk'
 
-type SymbolProps = SVGProps<SVGSVGElement>
+interface RiskSymbolProps extends SVGProps<SVGSVGElement> {
+  level: RiskLevel
+}
 
-const detailStroke = {
-  className: 'stroke-risk-symbol-detail',
-  strokeWidth: 2,
-  strokeLinecap: 'round',
-} as const
+export function RiskSymbol({ level, ...props }: RiskSymbolProps) {
+  const { body, detail, isHollow } = RISK_SHAPES[level]
 
-function SymbolFrame({ children, ...props }: SymbolProps & { children: ReactNode }) {
   return (
-    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" {...props}>
-      {children}
+    <svg
+      viewBox={`0 0 ${RISK_SHAPE_SIZE} ${RISK_SHAPE_SIZE}`}
+      overflow="visible"
+      aria-hidden="true"
+      strokeLinecap="round"
+      {...props}
+    >
+      <path
+        d={body}
+        className={isHollow ? 'fill-none stroke-current' : 'fill-current stroke-risk-outline'}
+        strokeWidth={isHollow ? 1.5 : 1}
+      />
+      {detail && (
+        <path
+          d={detail}
+          className={isHollow ? 'fill-none stroke-current' : 'fill-none stroke-risk-symbol-detail'}
+          strokeWidth={isHollow ? 1.5 : 2}
+        />
+      )}
     </svg>
-  )
-}
-
-export function LowRiskSymbol(props: SymbolProps) {
-  return (
-    <SymbolFrame {...props}>
-      <circle cx="8" cy="8" r="6.5" />
-    </SymbolFrame>
-  )
-}
-
-export function ModerateRiskSymbol(props: SymbolProps) {
-  return (
-    <SymbolFrame {...props}>
-      <rect x="2" y="2" width="12" height="12" rx="1.5" />
-    </SymbolFrame>
-  )
-}
-
-export function HighRiskSymbol(props: SymbolProps) {
-  return (
-    <SymbolFrame {...props}>
-      <path d="M8 1.5 15 14H1z" />
-    </SymbolFrame>
-  )
-}
-
-export function SevereRiskSymbol(props: SymbolProps) {
-  return (
-    <SymbolFrame {...props}>
-      <path d="m8 0 8 8-8 8-8-8z" />
-      <path d="M8 4.75v3.5M8 11.25v.01" {...detailStroke} />
-    </SymbolFrame>
-  )
-}
-
-export function NoTravelSymbol(props: SymbolProps) {
-  return (
-    <SymbolFrame {...props}>
-      <circle cx="8" cy="8" r="7.5" />
-      <path d="M4.75 8h6.5" {...detailStroke} />
-    </SymbolFrame>
-  )
-}
-
-export function UnknownRiskSymbol(props: SymbolProps) {
-  return (
-    <SymbolFrame {...props}>
-      <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-        <circle cx="8" cy="8" r="6.75" />
-        <path d="M6.25 6.25a1.8 1.8 0 1 1 2.6 1.6c-.55.3-.85.6-.85 1.2M8 11.4v.01" />
-      </g>
-    </SymbolFrame>
   )
 }

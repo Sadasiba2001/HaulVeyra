@@ -7,6 +7,8 @@
 @import './tokens.css';
 
 @custom-variant dark (&:not(.light, .light *));
+@custom-variant roomy (@media (width >= 48rem) and (height >= 40rem));
+@custom-variant short (@media (height < 30rem));
 
 @theme inline {
   --color-*: initial;
@@ -21,6 +23,7 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent-text: var(--accent-text);
   --color-selected: var(--selected);
   --color-selected-foreground: var(--selected-foreground);
   --color-destructive: var(--destructive);
@@ -34,6 +37,7 @@
   --color-risk-no-travel: var(--risk-no-travel);
   --color-risk-unknown: var(--risk-unknown);
   --color-risk-symbol-detail: var(--risk-symbol-detail);
+  --color-risk-outline: var(--risk-outline);
 
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-heading: 'Space Grotesk Variable', system-ui, sans-serif;

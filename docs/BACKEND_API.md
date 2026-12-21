@@ -20,7 +20,7 @@ The limits are defaults and can be changed in the [settings](SETUP_GUIDE.md#rate
 
 ### Requests
 
-- The local base URL is `http://127.0.0.1:8000`.
+- The local base URL is `http://127.0.0.1:8001`.
 - Always include the trailing slash.
 - No authentication is needed.
 - POST bodies must be JSON with `Content-Type: application/json`, up to 256 KB. Unknown fields are ignored.
@@ -100,7 +100,7 @@ Trip planning also returns 429 with the code `too_many_concurrent_requests` when
 Does not contact external providers. Returns 200.
 
 ```bash
-curl http://127.0.0.1:8000/api/v1/health/
+curl http://127.0.0.1:8001/api/v1/health/
 ```
 
 ```json
@@ -121,7 +121,7 @@ curl http://127.0.0.1:8000/api/v1/health/
 | `limit` | integer | No | 5 | 1-10 |
 
 ```bash
-curl "http://127.0.0.1:8000/api/v1/geocoding/autocomplete/?query=Chicago&limit=5"
+curl "http://127.0.0.1:8001/api/v1/geocoding/autocomplete/?query=Chicago&limit=5"
 ```
 
 ```json
@@ -180,7 +180,7 @@ Returns routes without weather or risk. Most clients should use [trip planning](
 - The US check uses simple rectangles, so places just over the border can pass it. Routes that leave the country are removed later.
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/v1/routing/routes/ \
+curl -X POST http://127.0.0.1:8001/api/v1/routing/routes/ \
   -H "Content-Type: application/json" \
   -d '{"origin":{"latitude":41.8781,"longitude":-87.6298},"destination":{"latitude":39.7392,"longitude":-104.9903},"departure_time":"2026-12-22T08:00:00-06:00","cargo_weight_lb":35000}'
 ```
@@ -241,7 +241,7 @@ It takes all fields from [truck routes](#truck-routes), and:
 | `checkpoint_interval_miles` | integer | No | 25 | 10, 25 or 50 |
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/v1/trips/plan/ \
+curl -X POST http://127.0.0.1:8001/api/v1/trips/plan/ \
   -H "Content-Type: application/json" \
   -d '{"origin":{"latitude":41.8781,"longitude":-87.6298},"destination":{"latitude":39.7684,"longitude":-86.1581},"departure_time":"2026-12-22T08:00:00-06:00","cargo_weight_lb":35000,"checkpoint_interval_miles":25}'
 ```
@@ -463,7 +463,7 @@ Returns hourly weather and risk for every checkpoint location of a planned trip,
 The token is signed, so it cannot be changed. Route IDs, weather or risk values sent by the client are ignored.
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/v1/weather/timeline/ \
+curl -X POST http://127.0.0.1:8001/api/v1/weather/timeline/ \
   -H "Content-Type: application/json" \
   -d '{"timeline_token":"PASTE_TOKEN_HERE"}'
 ```

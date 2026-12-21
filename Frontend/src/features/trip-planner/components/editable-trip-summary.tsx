@@ -1,7 +1,8 @@
-import { CircleDot, MapPin, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { TripAnalysis } from '@/features/routes/hooks/use-trip-analysis'
 import { formatAddress, formatPounds, formatZonedTime } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 interface EditableTripSummaryProps {
   analysis: TripAnalysis
@@ -13,17 +14,24 @@ export function EditableTripSummary({ analysis, onEdit }: EditableTripSummaryPro
   const { departure_time, checkpoint_interval_miles: interval, truck } = plan.trip
   const departure = formatZonedTime(departure_time, origin.timezone ?? 'UTC')
   const stops = [
-    { label: 'Origin', icon: CircleDot, location: origin },
-    { label: 'Destination', icon: MapPin, location: destination },
+    { label: 'Origin', markerClassName: 'rounded-full', location: origin },
+    { label: 'Destination', markerClassName: '', location: destination },
   ]
 
   return (
     <section aria-label="Trip summary" className="grid gap-4">
       <dl className="grid gap-2">
-        {stops.map(({ label, icon: Icon, location }) => (
-          <div key={label} className="flex items-start gap-2.5">
+        {stops.map(({ label, markerClassName, location }) => (
+          <div key={label} className="group relative flex items-start gap-3">
             <dt>
-              <Icon aria-hidden="true" className="mt-1 size-4" />
+              <span
+                aria-hidden="true"
+                className="absolute top-5 -bottom-3 left-1.5 w-px bg-input group-last:hidden"
+              />
+              <span
+                aria-hidden="true"
+                className={cn('mt-1.5 block size-3.25 border-3 border-foreground', markerClassName)}
+              />
               <span className="sr-only">{label}</span>
             </dt>
             <dd className="font-bold">{formatAddress(location.formatted_address)}</dd>

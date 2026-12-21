@@ -94,7 +94,7 @@ export function LocationAutocomplete({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="City or address"
+              placeholder="City, state or address"
               className="truncate pr-11 pl-9"
               value={text}
               aria-autocomplete="list"

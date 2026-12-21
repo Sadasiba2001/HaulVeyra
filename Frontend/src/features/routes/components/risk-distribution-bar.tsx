@@ -1,3 +1,4 @@
+import { RiskSymbol } from '@/components/common/risk-symbols'
 import { RISK_DEFINITIONS, RISK_LEVELS } from '@/config/risk'
 import { formatMiles } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -30,9 +31,9 @@ export function RiskDistributionBar({ distribution }: { distribution: RiskExposu
         aria-label="Weather risk by distance"
         className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem]"
       >
-        {segments.map(({ id, label, colorClassName, Symbol, miles }) => (
+        {segments.map(({ id, label, colorClassName, miles }) => (
           <li key={id} className="flex items-center gap-1.5">
-            <Symbol className={cn('size-3', colorClassName)} />
+            <RiskSymbol level={id} className={cn('size-3', colorClassName)} />
             {label} {formatMiles(miles)}
           </li>
         ))}

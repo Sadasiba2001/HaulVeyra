@@ -1,12 +1,13 @@
 # Setup Guide
 
-How to run the HaulVeyra backend on your own computer.
+How to run HaulVeyra on your own computer. Set up the backend first, then the [frontend](#frontend).
 
 ## Requirements
 
 - Git
 - Python 3.12 or later. The project is developed and tested with Python 3.13 on Windows.
-- Internet access for the external providers
+- Node.js 22.12 or later, for the frontend
+- Internet access for the external providers and map tiles
 - Accounts for:
 
 | Provider | Needed for | Key |
@@ -14,6 +15,7 @@ How to run the HaulVeyra backend on your own computer.
 | [TomTom](https://developer.tomtom.com/) | Truck routes | App ID and API key |
 | [Geoapify](https://www.geoapify.com/) | Location search | API key |
 | Open-Meteo, Photon, Valhalla | Weather and fallbacks | None |
+| OpenFreeMap | Background map | None |
 
 ## Installation
 
@@ -24,7 +26,7 @@ git clone https://github.com/Sadasiba2001/HaulVeyra.git
 cd HaulVeyra/Backend
 ```
 
-Run all other commands from the `Backend` folder.
+Run the backend commands from the `Backend` folder.
 
 **2. Create and activate a virtual environment**
 
@@ -81,20 +83,54 @@ This creates a local SQLite file for Django's built-in apps. The API itself stor
 **6. Start the server**
 
 ```bash
-python manage.py runserver
+python manage.py runserver 8001
 ```
+
+The frontend expects port 8001 by default. Any free port works if you also change `BACKEND_PROXY_TARGET`.
 
 **7. Check that it works**
 
 ```bash
-curl http://127.0.0.1:8000/api/v1/health/
+curl http://127.0.0.1:8001/api/v1/health/
 ```
 
 The response should contain `"service": "HaulVeyra"`. In Windows PowerShell, use `curl.exe` instead of `curl`.
 
+## Frontend
+
+Keep the backend running, and use a second terminal in the `Frontend` folder.
+
+**1. Install the dependencies**
+
+```bash
+npm install
+```
+
+**2. Create the environment file**
+
+Use `Copy-Item .env.example .env.local` in Windows PowerShell, or `cp .env.example .env.local` on Linux and macOS. Change `BACKEND_PROXY_TARGET` if the backend does not use port 8001.
+
+**3. Start it**
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:5174`. The header shows **Connected** when the backend can be reached.
+
+To try the production build, run `npm run build` and then `npm run preview`.
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `VITE_API_BASE_URL` | API address used by the browser: a path, or a full URL | `/api/v1` |
+| `VITE_API_TIMEOUT_MS` | Time limit for short requests, in milliseconds | `15000` |
+| `BACKEND_PROXY_TARGET` | Backend that the local server forwards `/api` to | `http://127.0.0.1:8001` |
+
+`VITE_` values become part of the public JavaScript, so never put secrets in them.
+
 ## Testing with Postman
 
-1. Choose **Import** and paste a cURL command from [BACKEND_API.md](BACKEND_API.md).
+1. Choose **Import** and paste a cURL command from [BACKEND_API.md](BACKEND_API.md). Change the port if needed.
 2. Change `departure_time` to a time within the next 10 days, and keep the UTC offset.
 3. Send the trip planning request. Allow at least 60 seconds for a response in the Postman settings.
 4. Copy `data.timeline_token` from the response into the timeline request.
@@ -108,7 +144,9 @@ python manage.py check
 python manage.py test
 ```
 
-The required environment variables must be set, but the tests make no external requests. See [TESTING.md](TESTING.md).
+For the frontend, run `npm test` in the `Frontend` folder.
+
+The required backend variables must be set, but the tests make no external requests. See [TESTING.md](TESTING.md).
 
 ## Environment variables
 
@@ -218,7 +256,10 @@ The three quotas match the limits of Open-Meteo's free API. Do not raise them wi
 | `ALLOWED_HOSTS must be set when DEBUG is disabled` | Add your host names, for example `localhost,127.0.0.1` |
 | `REDIS_URL requires the redis package to be installed` | Remove `REDIS_URL`, or install the package |
 | PowerShell will not run `Activate.ps1` | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then try again |
-| The health check returns something other than HaulVeyra | Another program is using port 8000. Run `python manage.py runserver 8001` |
+| The health check returns something other than HaulVeyra | Another program is using the port. Start the server on another one, for example `python manage.py runserver 8002` |
+| The page shows that the backend is not connected | Start the backend, and check that `BACKEND_PROXY_TARGET` has the same port. Restart `npm run dev` after changing it |
+| The background map is missing | The browser cannot reach `tiles.openfreemap.org`. Routes and weather still work |
+| The page says the map cannot be shown | The browser has no WebGL 2. Turn on hardware acceleration, or use another browser |
 | `external_service_error` (502) on every search or trip | A provider rejected the request. Check your API keys |
 | `Request was throttled` (429) | Wait for the time in `Retry-After` |
 | `Departure time must not be in the past` | Update the date in the example request |

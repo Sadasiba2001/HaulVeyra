@@ -1,5 +1,7 @@
 # Architecture
 
+HaulVeyra has two parts: a Django API and a React application. The browser talks only to the API, which calls the external providers. The one exception is the background map, which the browser loads from OpenFreeMap.
+
 The backend is a modular monolith: one Django project, one deployment, and one Django app for each area of the system. The apps call each other as normal Python code. Only location search, routing and weather data come from outside.
 
 For request and response details, see [BACKEND_API.md](BACKEND_API.md).
@@ -8,7 +10,8 @@ For request and response details, see [BACKEND_API.md](BACKEND_API.md).
 
 ```mermaid
 flowchart LR
-    Client["API client"] -->|JSON over HTTP| API["Django backend"]
+    Client["React application"] -->|JSON over HTTP| API["Django backend"]
+    Client -->|map tiles| OpenFreeMap
     API --> Cache["Django cache<br/>memory by default"]
     API --> Geoapify
     API -.->|fallback| Photon
@@ -17,7 +20,7 @@ flowchart LR
     API --> OpenMeteo["Open-Meteo"]
 ```
 
-There is no frontend yet. Trips are not stored: each response holds everything the client needs.
+Trips are not stored: each response holds everything the client needs.
 
 ## Project layout
 
@@ -201,6 +204,60 @@ Services raise application errors such as `RouteNotFoundError`. One exception ha
 
 Cache, limits and quotas live in the memory of each process by default. See [DEPLOYMENT.md](DEPLOYMENT.md#several-server-processes) before running more than one process.
 
+## Frontend
+
+The application has one screen: a trip panel, a map and a forecast bar. On a phone, the trip panel becomes a sheet that can be dragged.
+
+### Features
+
+| Feature | Responsibility |
+|---|---|
+| `trip-planner` | Form, location search, validation and the planning request |
+| `routes` | Route comparison, recommendation and checkpoint details |
+| `map` | Map, route lines, markers, weather shading and controls |
+| `weather` | Timeline request, layers, legend and forecast slider |
+| `connection` | Backend status |
+
+Shared components are in `components/`, and the API client is in `lib/api/`. There are no circular imports.
+
+### Data flow
+
+```mermaid
+flowchart LR
+    Form["Trip form"] --> Plan["POST trips/plan"]
+    Plan --> Query["TanStack Query"]
+    Query --> Timeline["POST weather/timeline, once"]
+    Timeline --> Query
+    Query --> Panel["Route comparison"]
+    Query --> Map["Map and weather shading"]
+    Store["Zustand: route, checkpoint,<br/>layer, hour"] --> Panel
+    Store --> Map
+    Panel --> Store
+    Map --> Store
+```
+
+- **Server data** stays in TanStack Query. **Choices** stay in small Zustand stores, so moving the slider does not redraw the whole page.
+- The frontend never calculates risk, ranking or the recommendation.
+
+### Weather shading
+
+A custom WebGL 2 layer draws a band along each route.
+
+- The band shape is built once for each trip. A new hour replaces only the colors.
+- It is drawn at half resolution and then blended over the map, below the route lines.
+- Overlapping parts use the average color and the highest opacity, never a sum. Density therefore cannot look like stronger weather.
+- Wind, rain and snow change gradually between checkpoints. Risk keeps its level until the next checkpoint, as in the backend.
+- Locations without a forecast are not shaded.
+
+### When something fails
+
+| Problem | Result |
+|---|---|
+| Timeline request fails | Routes and arrival weather stay; the user can try again |
+| Background map does not load | Routes and weather stay on a plain background |
+| No WebGL 2 | A message replaces the map; the panel still works |
+| Unexpected error in the map | An error boundary keeps the rest of the page working |
+
 ## Main decisions
 
 | Decision | Reason |
@@ -212,3 +269,6 @@ Cache, limits and quotas live in the memory of each process by default. See [DEP
 | Risk thresholds in code | They are fixed project rules, not deployment settings |
 | Strict ranking instead of a score | Each recommendation can be explained by one deciding value |
 | Whole timeline in one response | The slider can move without new requests |
+| MapLibre with OpenFreeMap | Open source, needs no key, and the map can use the application's colors |
+| Own weather layer | A standard heatmap adds nearby points together, which would exaggerate the weather |
+| Map code loaded separately | The form can be used before the map has loaded |

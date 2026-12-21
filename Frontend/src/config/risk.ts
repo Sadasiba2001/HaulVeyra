@@ -1,47 +1,38 @@
-import type { ComponentType, SVGProps } from 'react'
-import {
-  HighRiskSymbol,
-  LowRiskSymbol,
-  ModerateRiskSymbol,
-  NoTravelSymbol,
-  SevereRiskSymbol,
-  UnknownRiskSymbol,
-} from '@/components/common/risk-symbols'
 import type { RiskLevel } from '@/types/risk'
 
 interface RiskDefinition {
   id: RiskLevel
   label: string
   colorClassName: string
-  Symbol: ComponentType<SVGProps<SVGSVGElement>>
+  colorToken: `--risk-${string}`
 }
 
 export const RISK_DEFINITIONS: Record<RiskLevel, RiskDefinition> = {
-  low: { id: 'low', label: 'Low', colorClassName: 'text-risk-low', Symbol: LowRiskSymbol },
+  low: { id: 'low', label: 'Low', colorClassName: 'text-risk-low', colorToken: '--risk-low' },
   moderate: {
     id: 'moderate',
     label: 'Moderate',
     colorClassName: 'text-risk-moderate',
-    Symbol: ModerateRiskSymbol,
+    colorToken: '--risk-moderate',
   },
-  high: { id: 'high', label: 'High', colorClassName: 'text-risk-high', Symbol: HighRiskSymbol },
+  high: { id: 'high', label: 'High', colorClassName: 'text-risk-high', colorToken: '--risk-high' },
   severe: {
     id: 'severe',
     label: 'Severe',
     colorClassName: 'text-risk-severe',
-    Symbol: SevereRiskSymbol,
+    colorToken: '--risk-severe',
   },
   no_travel: {
     id: 'no_travel',
     label: 'No Travel',
     colorClassName: 'text-risk-no-travel',
-    Symbol: NoTravelSymbol,
+    colorToken: '--risk-no-travel',
   },
   unknown: {
     id: 'unknown',
     label: 'Unknown',
     colorClassName: 'text-risk-unknown',
-    Symbol: UnknownRiskSymbol,
+    colorToken: '--risk-unknown',
   },
 }
 

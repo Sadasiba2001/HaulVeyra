@@ -40,8 +40,13 @@ export function formatCalendarDate(date: string): string {
   return calendarDateFormatter.format(new Date(`${date}T00:00:00Z`))
 }
 
-export function formatZonedTime(instant: Date | string, timeZone: string): ZonedTime {
-  const parts = new Intl.DateTimeFormat(LOCALE, {
+const zonedTimeFormatters = new Map<string, Intl.DateTimeFormat>()
+
+function getZonedTimeFormatter(timeZone: string): Intl.DateTimeFormat {
+  const existing = zonedTimeFormatters.get(timeZone)
+  if (existing) return existing
+
+  const formatter = new Intl.DateTimeFormat(LOCALE, {
     timeZone,
     month: 'short',
     day: 'numeric',
@@ -49,7 +54,13 @@ export function formatZonedTime(instant: Date | string, timeZone: string): Zoned
     minute: '2-digit',
     hourCycle: 'h23',
     timeZoneName: 'short',
-  }).formatToParts(new Date(instant))
+  })
+  zonedTimeFormatters.set(timeZone, formatter)
+  return formatter
+}
+
+export function formatZonedTime(instant: Date | string, timeZone: string): ZonedTime {
+  const parts = getZonedTimeFormatter(timeZone).formatToParts(new Date(instant))
   const read = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? ''
 

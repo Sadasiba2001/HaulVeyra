@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event'
 import type { InternalAxiosRequestConfig } from 'axios'
 import { App } from '@/App'
 import { Providers } from '@/app/providers'
+import { useMapStore } from '@/stores/map-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import type { LocationSuggestion } from '@/types/location'
 import type { TripPlan } from '@/types/trip-plan'
+import { buildTimeline } from './map-fixtures'
 import { healthyBody, mockHttp } from './mock-http'
 import { buildPlan, chicago, denver } from './trip-fixtures'
 
@@ -14,6 +16,7 @@ type Responder = Parameters<typeof mockHttp>[0]
 interface AppApi {
   search?: Responder
   plan?: Responder
+  timeline?: Responder
 }
 
 export function success(data: unknown) {
@@ -44,40 +47,48 @@ function searchKnownLocations(config: InternalAxiosRequestConfig) {
 export function renderApp({
   search = searchKnownLocations,
   plan = () => success(buildPlan()),
+  timeline = () => success(buildTimeline(buildPlan())),
 }: AppApi = {}) {
   useWorkspaceStore.setState(useWorkspaceStore.getInitialState(), true)
+  useMapStore.setState(useMapStore.getInitialState(), true)
   const adapter = mockHttp((config) => {
     if (config.url === '/geocoding/autocomplete/') return search(config)
     if (config.url === '/trips/plan/') return plan(config)
+    if (config.url === '/weather/timeline/') return timeline(config)
     return { body: healthyBody }
   })
-  render(<App />, { wrapper: Providers })
+  const { unmount } = render(<App />, { wrapper: Providers })
 
   const getCalls = (url: string) =>
     adapter.mock.calls.map(([config]) => config).filter((config) => config.url === url)
 
   return {
+    unmount,
     getAllCalls: () => adapter.mock.calls,
     getSearches: () => getCalls('/geocoding/autocomplete/'),
     getPlanRequests: () =>
       getCalls('/trips/plan/').map(({ data }) => JSON.parse(data as string) as unknown),
+    getTimelineRequests: () =>
+      getCalls('/weather/timeline/').map(({ data }) => JSON.parse(data as string) as unknown),
   }
 }
 
+const user = userEvent.setup({ delay: null })
+
 export async function chooseLocation(label: string, text: string, optionName: RegExp) {
-  await userEvent.type(screen.getByRole('combobox', { name: label }), text)
-  await userEvent.click(await screen.findByRole('option', { name: optionName }))
+  await user.type(screen.getByRole('combobox', { name: label }), text)
+  await user.click(await screen.findByRole('option', { name: optionName }))
 }
 
 export async function chooseDepartureDate(name: string) {
-  await userEvent.click(screen.getByRole('combobox', { name: 'Departure date' }))
-  await userEvent.click(await screen.findByRole('option', { name }))
+  await user.click(screen.getByRole('combobox', { name: 'Departure date' }))
+  await user.click(await screen.findByRole('option', { name }))
 }
 
 export async function chooseDepartureTime(time: string) {
   const input = screen.getByLabelText('Departure time')
-  await userEvent.clear(input)
-  await userEvent.type(input, time)
+  await user.clear(input)
+  await user.type(input, time)
 }
 
 export async function fillTripForm() {
@@ -85,15 +96,18 @@ export async function fillTripForm() {
   await chooseLocation('Destination', 'denv', /Denver/)
   await chooseDepartureDate('Tue, Dec 22')
   await chooseDepartureTime('08:00')
-  await userEvent.type(screen.getByRole('textbox', { name: 'Cargo weight (lb)' }), '35000')
+  await user.type(screen.getByRole('textbox', { name: 'Cargo weight (lb)' }), '35000')
 }
 
 export async function analyzeRoutes() {
-  await userEvent.click(screen.getByRole('button', { name: 'Analyze routes' }))
+  await user.click(screen.getByRole('button', { name: 'Analyze routes' }))
 }
 
-export async function renderAnalyzedTrip(plan: TripPlan) {
-  const app = renderApp({ plan: () => success(plan) })
+export async function renderAnalyzedTrip(
+  plan: TripPlan,
+  timeline: Responder = () => success(buildTimeline(plan)),
+) {
+  const app = renderApp({ plan: () => success(plan), timeline })
   await fillTripForm()
   await analyzeRoutes()
   await screen.findByRole('button', { name: 'Edit trip' })

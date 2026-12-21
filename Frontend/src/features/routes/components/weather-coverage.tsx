@@ -1,6 +1,6 @@
 import { formatMiles, formatPercent } from '@/lib/format'
 import type { RouteRiskSummary } from '@/types/trip-plan'
-import { Metric } from './metric'
+import { Metric } from '@/components/common/metric'
 
 export function WeatherCoverage({ summary }: { summary: RouteRiskSummary }) {
   const { weather_completeness_percent: percent, incomplete_weather_miles: missingMiles } = summary

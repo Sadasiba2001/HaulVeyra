@@ -3,7 +3,7 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value'
 import type { LocationSearchResult } from '@/types/location'
 import { searchLocations } from '../api/location-api'
 
-export const MINIMUM_QUERY_LENGTH = 3
+const MINIMUM_QUERY_LENGTH = 3
 const MAXIMUM_QUERY_LENGTH = 200
 const DEBOUNCE_MS = 300
 

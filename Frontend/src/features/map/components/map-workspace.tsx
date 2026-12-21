@@ -1,7 +1,17 @@
+import { lazy, Suspense } from 'react'
 import { MapIcon, Route } from 'lucide-react'
+import { AttributionList } from '@/components/common/attribution-list'
 import { EmptyState } from '@/components/common/empty-state'
-import { RiskLegend } from '@/components/common/risk-legend'
+import { ErrorBoundary } from '@/components/common/error-boundary'
+import { LoadingState } from '@/components/common/loading-state'
+import { CheckpointPanel } from '@/features/routes/components/checkpoint-panel'
 import { useTripAnalysis } from '@/features/routes/hooks/use-trip-analysis'
+import { ForecastPanel } from '@/features/weather/components/forecast-panel'
+import { MAP_ATTRIBUTIONS } from '../config/map-config'
+
+const MapCanvas = lazy(() =>
+  import('./map-canvas').then((module) => ({ default: module.MapCanvas })),
+)
 
 const NO_TRIP = {
   icon: Route,
@@ -9,10 +19,10 @@ const NO_TRIP = {
   description: 'Enter your trip to compare truck routes by weather risk and travel time.',
 }
 
-const MAP_UNAVAILABLE = {
+const MAP_FAILED = {
   icon: MapIcon,
-  title: 'The map is not available yet',
-  description: 'Compare the analyzed routes in the trip panel.',
+  title: 'The map could not be loaded',
+  description: 'Reload the page to try again. You can still use the lists in the trip panel.',
 }
 
 export function MapWorkspace() {
@@ -20,14 +30,39 @@ export function MapWorkspace() {
 
   return (
     <section aria-label="Route map" className="flex min-h-0 min-w-0 flex-1 flex-col bg-card">
-      <div className="@container-size grid min-h-0 flex-1 place-items-center p-6">
-        <div className="hidden [@container(min-height:8rem)]:block">
-          <EmptyState {...(hasAnalysis ? MAP_UNAVAILABLE : NO_TRIP)} />
-        </div>
+      <div className="@container-size relative isolate min-h-0 flex-1 overflow-hidden">
+        <ErrorBoundary
+          fallback={
+            <div className="grid h-full place-items-center p-6">
+              <EmptyState {...MAP_FAILED} />
+            </div>
+          }
+        >
+          <Suspense
+            fallback={
+              <div className="p-4">
+                <LoadingState label="Loading the map" rows={1} />
+              </div>
+            }
+          >
+            <MapCanvas />
+          </Suspense>
+        </ErrorBoundary>
+        {!hasAnalysis && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-9 hidden justify-center px-4 [@container(min-height:12rem)]:flex">
+            <div className="rounded-xl border bg-background px-5 py-4">
+              <EmptyState {...NO_TRIP} />
+            </div>
+          </div>
+        )}
+        <AttributionList
+          label="Map credits"
+          attributions={MAP_ATTRIBUTIONS}
+          className="absolute right-0 bottom-0 flex-nowrap gap-x-2 bg-background px-2 whitespace-nowrap"
+        />
+        <CheckpointPanel />
       </div>
-      <div className="hidden p-5 pt-0 md:block">
-        <RiskLegend className="justify-between rounded-xl border bg-background px-4 py-3" />
-      </div>
+      {hasAnalysis && <ForecastPanel />}
     </section>
   )
 }

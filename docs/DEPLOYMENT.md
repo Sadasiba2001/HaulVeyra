@@ -1,6 +1,6 @@
 # Deployment
 
-The backend has not been deployed. This document lists what is needed first, and what has not been tested.
+HaulVeyra has not been deployed. This document lists what is needed first, and what has not been tested.
 
 ## Before you deploy
 
@@ -8,17 +8,71 @@ The backend has not been deployed. This document lists what is needed first, and
 
 | Provider | Position |
 |---|---|
-| TomTom | **Not confirmed.** Its [FAQ](https://docs.tomtom.com/platform/documentation/status-and-support/faqs) says APIs can be used in commercial applications during the free evaluation. An archived copy of the terms limits accounts without a Subscription Plan to internal evaluation. Read the [current terms](https://docs.tomtom.com/legal/terms-and-conditions) or ask TomTom |
-| Open-Meteo | The free API is for [non-commercial use](https://open-meteo.com/en/terms) only, so no advertising or subscriptions |
+| TomTom | **A public application appears to need a Subscription Plan.** The [terms](https://docs.tomtom.com/legal/terms-and-conditions) of 1 December 2026 allow free access for "Evaluation Use" only, which they define as internal evaluation and testing (clause 2.2). Use in an application for end users needs an accepted Subscription Plan (2.1) and an end user agreement (12). The [FAQ](https://docs.tomtom.com/platform/documentation/status-and-support/faqs) says commercial applications are allowed "even as part of the free evaluation", which does not match. Ask TomTom before publishing |
+| Open-Meteo | The free API is for [non-commercial use](https://open-meteo.com/en/terms) only, so no advertising or subscriptions. Credit is required. Limits are 600 calls a minute, 5,000 an hour, 10,000 a day and 300,000 a month |
+| OpenFreeMap | [Public and commercial use](https://openfreemap.org/) is allowed without request limits. Credit is required. There is no availability guarantee, and the service [may stop without notice](https://openfreemap.org/tos/) |
 | Geoapify | The free plan can be used in production within its limits, according to its [pricing page](https://www.geoapify.com/pricing/). Its terms mention some limitations |
 | Photon | [Fair use](https://photon.komoot.io/); heavy use is slowed down, and availability is not guaranteed |
 | Valhalla public server | Its maintainers do not offer it for production services |
 
+These terms were read on 2026-12-21 and can change. This is a summary, not legal advice.
+
 **Set `ROUTING_FALLBACK_ENABLED=False` in production**, unless you run your own Valhalla server or have permission to use another one. Consider `GEOCODING_FALLBACK_ENABLED=False` as well if you expect real traffic.
 
-Clients must show every credit in `attributions`. TomTom routing results must not be cached on the server; the backend does not cache them.
+Clients must show every credit in `attributions`; the web application does. TomTom's terms (11.4) allow its results to be cached only in clients, and only as long as the response headers permit. The backend does not cache them, and the web application keeps only the current trip, in memory.
+
+The background map is not from TomTom. The terms that were read do not mention showing TomTom routes on another provider's map. Include this when asking TomTom.
+
+## Frontend
+
+The frontend is a set of static files. Build it from the `Frontend` folder:
+
+```bash
+npm ci
+npm run build
+```
+
+The result is in `Frontend/dist`. Any static web server can serve it.
+
+### One domain or two
+
+| | Same domain (recommended) | Separate domains |
+|---|---|---|
+| How it works | The web server serves `dist` and sends `/api/` to the backend | The browser calls the API domain directly |
+| `VITE_API_BASE_URL` | `/api/v1` | `https://api.example.com/api/v1` |
+| CORS | Not needed | Required on the backend; **not set up yet** |
+
+`VITE_API_BASE_URL` is read when the application is built, so build again after changing it. `BACKEND_PROXY_TARGET` is only for the local Vite servers and has no effect in production.
+
+An example for nginx with one domain. It has not been tested:
+
+```nginx
+location /api/ {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 75s;
+}
+
+location / {
+    root /srv/haulveyra/dist;
+    try_files $uri /index.html;
+}
+```
+
+For separate domains, allow only the frontend's exact origin, and expose `Retry-After` and `X-Request-ID`. See [FRONTEND_INTEGRATION.md](FRONTEND_INTEGRATION.md#cors).
+
+### Web server settings
+
+- Serve `.mjs` files as `text/javascript`. The map does not start with another type.
+- Files in `assets/` have a hash in their name and can be cached for a year. Do not cache `index.html`.
+- Turn on compression. It reduces the JavaScript by about 70%.
+- With a Content Security Policy, allow `https://tiles.openfreemap.org` in `connect-src`, and `blob:` in `worker-src` and `img-src`. Test the policy before using it.
 
 ## Production settings
+
+These are backend settings.
 
 | Variable | Value |
 |---|---|
@@ -110,18 +164,20 @@ Daily and monthly quotas of TomTom and Geoapify are not tracked. Watch them in t
 ## Not yet done or tested
 
 - Provider terms for a public application
-- CORS, needed when the frontend runs on another domain
+- CORS, needed only when the frontend runs on another domain
+- The frontend on a real web server, and a Content Security Policy
 - A production server, several processes, Redis, or a real HTTPS proxy
 - Load testing
 
 ## Checklist
 
-1. Confirm the provider terms.
+1. Confirm the provider terms, and choose a TomTom plan that covers public use.
 2. Choose and test an application server.
 3. Set the production variables and run `check --deploy`.
 4. Block or remove `/admin/`.
 5. Set the proxy and server timeouts above 60 seconds.
-6. Set up CORS for the frontend's domain.
-7. Check the health endpoint, one trip and its timeline.
-8. Check that the frontend shows all credits.
-9. Turn on HSTS.
+6. Build the frontend with the production `VITE_API_BASE_URL`.
+7. Serve both parts from one domain, or set up CORS.
+8. Check the health endpoint, one trip, its timeline and the map.
+9. Check that the frontend shows all credits.
+10. Turn on HSTS.

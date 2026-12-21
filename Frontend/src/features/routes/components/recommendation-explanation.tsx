@@ -23,7 +23,7 @@ export function RecommendationExplanation({ recommendation }: { recommendation: 
 
   return (
     <section className="grid gap-1.5 text-sm" aria-label="Recommendation">
-      <h4 className="font-mono text-xs font-normal text-primary uppercase">
+      <h4 className="font-mono text-xs font-normal text-accent-text uppercase">
         {unavailable?.title ?? `Why route ${formatRouteNumber(routeId ?? '')}?`}
       </h4>
       <p>{humanizeRouteIds(explanation)}</p>
