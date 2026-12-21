@@ -1,12 +1,17 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Any, Self
+from typing import Annotated, Any, Literal, Self
 
 from django.core.exceptions import ImproperlyConfigured
 from pydantic import (
     AfterValidator,
     HttpUrl,
+    NonNegativeFloat,
+    NonNegativeInt,
+    PositiveFloat,
+    PositiveInt,
     SecretStr,
+    StringConstraints,
     ValidationError,
     field_validator,
     model_validator,
@@ -22,6 +27,10 @@ def reject_blank_secret(secret: SecretStr) -> SecretStr:
     return secret
 
 
+RateLimit = Annotated[
+    str, StringConstraints(pattern=r'^[1-9][0-9]*/(second|minute|hour|day)$')
+]
+LogLevel = Literal['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL']
 RequiredSecret = Annotated[SecretStr, AfterValidator(reject_blank_secret)]
 
 
@@ -38,12 +47,48 @@ class EnvironmentSettings(BaseSettings):
     secret_key: RequiredSecret
     debug: bool = False
     allowed_hosts: Annotated[list[str], NoDecode] = []
+    log_level: LogLevel = 'INFO'
+
+    http_connect_timeout_seconds: PositiveFloat = 5
+    http_read_timeout_seconds: PositiveFloat = 10
+    external_api_user_agent: str = 'truck-route-planner/1.0'
 
     tomtom_app_id: RequiredSecret
     tomtom_api_key: RequiredSecret
+    tomtom_routing_api_url: HttpUrl = HttpUrl(
+        'https://api.tomtom.com/routing/1/calculateRoute'
+    )
+    valhalla_api_url: HttpUrl = HttpUrl('https://valhalla1.openstreetmap.de/route')
+    routing_fallback_enabled: bool = True
+    routing_read_timeout_seconds: PositiveFloat = 30
+    default_empty_truck_weight_lb: PositiveFloat = 35_000
+    maximum_cargo_weight_lb: PositiveFloat = 100_000
 
     geocoding_api_url: HttpUrl
     geoapify_api_key: RequiredSecret
+    photon_api_url: HttpUrl = HttpUrl('https://photon.komoot.io/api/')
+    geocoding_fallback_enabled: bool = True
+
+    open_meteo_api_url: HttpUrl = HttpUrl('https://api.open-meteo.com/v1/forecast')
+    weather_read_timeout_seconds: PositiveFloat = 15
+    weather_max_batch_size: PositiveInt = 500
+    weather_max_concurrent_requests: PositiveInt = 4
+    weather_locations_per_minute: PositiveInt = 600
+    weather_locations_per_hour: PositiveInt = 5_000
+    weather_locations_per_day: PositiveInt = 10_000
+    weather_max_quota_wait_seconds: NonNegativeFloat = 5
+    weather_cache_ttl_seconds: PositiveInt = 1_800
+
+    trip_planning_timeout_seconds: PositiveFloat = 60
+    trip_planning_max_concurrent_requests: PositiveInt = 4
+    timeline_token_ttl_seconds: PositiveInt = 86_400
+
+    trusted_proxy_count: NonNegativeInt = 0
+    geocoding_rate_limit: RateLimit = '60/minute'
+    routing_rate_limit: RateLimit = '10/minute'
+    weather_timeline_rate_limit: RateLimit = '20/minute'
+    trip_planning_rate_limit: RateLimit = '5/minute'
+    redis_url: RequiredSecret | None = None
 
     @field_validator('allowed_hosts', mode='before')
     @classmethod

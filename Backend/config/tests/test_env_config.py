@@ -55,6 +55,25 @@ class EnvironmentSettingsTests(SimpleTestCase):
             with self.subTest(value=blank_value), self.assertRaises(ValidationError):
                 load_settings(ALLOWED_HOSTS=blank_value)
 
+    def test_rejects_invalid_optional_values(self) -> None:
+        invalid_values = {
+            'LOG_LEVEL': 'VERBOSE',
+            'HTTP_READ_TIMEOUT_SECONDS': '0',
+            'ROUTING_FALLBACK_ENABLED': 'sometimes',
+            'DEFAULT_EMPTY_TRUCK_WEIGHT_LB': '-1',
+            'PHOTON_API_URL': 'not-a-url',
+            'MAXIMUM_CARGO_WEIGHT_LB': '0',
+            'WEATHER_MAX_BATCH_SIZE': '0',
+            'TRIP_PLANNING_TIMEOUT_SECONDS': '-5',
+            'TRIP_PLANNING_RATE_LIMIT': 'fast',
+            'GEOCODING_RATE_LIMIT': '0/minute',
+            'TRUSTED_PROXY_COUNT': '-1',
+        }
+
+        for variable, value in invalid_values.items():
+            with self.subTest(variable=variable), self.assertRaises(ValidationError):
+                load_settings(**{variable: value})
+
     def test_hides_secrets_in_text_representation(self) -> None:
         settings_text = repr(load_settings())
 

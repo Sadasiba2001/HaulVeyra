@@ -12,7 +12,9 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+from config.cache_config import build_cache_config
 from config.env_config import get_environment_settings
+from config.logging_config import build_logging_config
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -36,9 +38,20 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'src.apps.health',
+    'src.apps.geocoding',
+    'src.apps.routing',
+    'src.apps.checkpoints',
+    'src.apps.weather',
+    'src.apps.risk',
+    'src.apps.route_analysis',
+    'src.apps.trip_planning',
 ]
 
 MIDDLEWARE = [
+    'src.common.middleware.RequestLoggingMiddleware',
+    'django.middleware.gzip.GZipMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -123,4 +136,35 @@ MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
+}
+
+
+CACHES = build_cache_config(
+    environment.redis_url.get_secret_value() if environment.redis_url else None
+)
+
+LOGGING = build_logging_config(environment.log_level)
+
+
+DEFAULT_RENDERER_CLASSES = ['rest_framework.renderers.JSONRenderer']
+
+if DEBUG:
+    DEFAULT_RENDERER_CLASSES.append('rest_framework.renderers.BrowsableAPIRenderer')
+
+REST_FRAMEWORK = {
+    'DEFAULT_RENDERER_CLASSES': DEFAULT_RENDERER_CLASSES,
+    'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.AllowAny'],
+    'DEFAULT_AUTHENTICATION_CLASSES': [],
+    'DEFAULT_THROTTLE_CLASSES': ['src.common.throttling.ClientRateThrottle'],
+    'DEFAULT_THROTTLE_RATES': {
+        'geocoding': environment.geocoding_rate_limit,
+        'routing': environment.routing_rate_limit,
+        'weather_timeline': environment.weather_timeline_rate_limit,
+        'trip_planning': environment.trip_planning_rate_limit,
+    },
+    'NUM_PROXIES': environment.trusted_proxy_count,
+    'EXCEPTION_HANDLER': 'src.common.exceptions.exception_handler.api_exception_handler',
+    'DATE_FORMAT': 'iso-8601',
+    'DATETIME_FORMAT': 'iso-8601',
 }

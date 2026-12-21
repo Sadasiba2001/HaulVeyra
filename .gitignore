@@ -1,5 +1,3 @@
-docs/*
-
 # ==========================================
 # Environment Variables and Secrets
 # ==========================================
@@ -150,3 +148,11 @@ $RECYCLE.BIN/
 # ==========================================
 .claude/settings.local.json
 .claude/worktrees/
+
+# ==========================================
+# Private Assessment and Research Documents
+# ==========================================
+docs/fs-assessment-spotter.pdf
+docs/SPOTTER_AI_ASSESSMENT_PLAN.md
+docs/API_RESEARCH.md
+docs/API_VALIDATION_REPORT.md
