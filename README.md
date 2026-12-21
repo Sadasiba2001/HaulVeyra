@@ -6,7 +6,9 @@ The weather at the start of a long trip says little about the weather 500 miles 
 
 Bad weather lowers a route's rank, and routes with No Travel conditions are never recommended. Among routes with equal risk, the fastest is preferred.
 
-It has a Django API and a React web application. Both work locally; the project has not been deployed.
+It has a Django API and a React web application.
+
+**Live app:** [frontend-eight-jet-50.vercel.app](https://frontend-eight-jet-50.vercel.app). The web application runs on Vercel and the API on Render, both on free plans. The API sleeps when unused, so the first request after a pause can take about a minute.
 
 ## Features
 
@@ -160,5 +162,5 @@ Open `http://localhost:5174`. If the backend uses another port, change `BACKEND_
 |---|---|
 | Backend API | Complete |
 | Frontend | Complete |
-| CORS | Not set up; not needed when both parts share one domain |
-| Public deployment | Not started; waiting on licensing |
+| CORS | Not set up; not needed, because Vercel passes `/api/` requests to the backend (`Frontend/vercel.json`) |
+| Public deployment | Live on [Vercel](https://frontend-eight-jet-50.vercel.app) and Render, free plans. Check the licensing notes in [Deployment](docs/DEPLOYMENT.md) before wider use |
