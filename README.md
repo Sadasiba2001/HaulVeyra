@@ -2,28 +2,33 @@
 
 HaulVeyra is a trip planning service for truck drivers in the United States. It compares truck routes using the weather expected along each one, so a driver can see where wind, rain or snow is likely to be a problem before leaving.
 
-A long trip can take a day or more, and the weather at the start says little about the weather 500 miles away. HaulVeyra places checkpoints along each route, estimates when the truck will reach them, and uses the forecast for that place and time. A checkpoint reached at 6 PM is judged by the 6 PM forecast, not by the forecast at departure.
+The weather at the start of a long trip says little about the weather 500 miles away. HaulVeyra places checkpoints along each route, estimates when the truck will reach them, and uses the forecast for that place and time. A checkpoint reached at 6 PM is judged by the 6 PM forecast, not by the forecast at departure.
 
-The backend API is working. The frontend has not been built yet.
+Bad weather lowers a route's rank, and routes with No Travel conditions are never recommended. Among routes with equal risk, the fastest is preferred.
+
+The backend is complete. The frontend has not been started.
 
 ## Features
+
+Available in the backend API:
 
 - **Location search:** autocomplete for US cities and addresses.
 - **Truck routes:** up to three different routes, based on the truck's size, weight and axles.
 - **Checkpoints:** points every 10, 25 or 50 miles, each with an estimated arrival time.
-- **Weather at arrival:** sustained wind, gusts, rain and snowfall for each checkpoint.
+- **Weather at arrival:** wind, gusts, rain and snowfall for each checkpoint.
 - **Risk levels:** Low, Moderate, High, Severe or No Travel. Strong wind can raise the level further for heavier cargo.
-- **Route comparison:** routes are ranked by risk and travel time, with a reason for the recommendation.
-- **Incomplete data handling:** missing weather is reported as unknown, never as low risk. A recommendation is marked provisional if another route could not be fully checked.
-- **48-hour timeline:** hourly weather and risk along the planned routes, returned as GeoJSON for use on a map.
-- **Request limits:** limits for each client, and quotas that protect the weather provider's free allowance.
+- **Recommendation:** routes are ranked by risk and travel time, with a reason.
+- **Missing weather:** reported as unknown, never as low risk.
+- **48-hour timeline:** hourly weather and risk along the routes, as GeoJSON.
+- **Request limits:** protect the service and the provider quotas.
+
+Not built yet: the web interface with a map, weather heatmap and forecast slider.
 
 ## Technology Stack
 
 | Area | Used |
 |---|---|
-| Language | Python |
-| Web framework | Django, Django REST Framework |
+| Backend | Python, Django, Django REST Framework |
 | Configuration | Pydantic Settings |
 | HTTP client | HTTPX |
 | Database | SQLite, used only by Django's built-in apps |
@@ -31,157 +36,57 @@ The backend API is working. The frontend has not been built yet.
 | Truck routing | TomTom, with Valhalla as a fallback |
 | Weather | Open-Meteo |
 
+## How It Works
+
+1. The driver chooses an origin, destination, departure time and cargo weight.
+2. The backend finds up to three different truck routes.
+3. It places checkpoints on each route and estimates the arrival times.
+4. It gets the forecast for each checkpoint at its arrival time.
+5. It works out the risk from the wind, rain, snow and cargo weight.
+6. It ranks the routes and recommends one, or explains why none can be recommended.
+
 ## Project Structure
 
 ```text
 HaulVeyra/
 ├── Backend/
-│   ├── config/              Settings, environment, logging, cache, URLs
+│   ├── config/              Settings, environment, logging and URLs
 │   ├── src/
-│   │   ├── apps/
-│   │   │   ├── health/
-│   │   │   ├── geocoding/
-│   │   │   ├── routing/
-│   │   │   ├── checkpoints/
-│   │   │   ├── weather/
-│   │   │   ├── risk/
-│   │   │   ├── route_analysis/
-│   │   │   └── trip_planning/
-│   │   └── common/
+│   │   ├── apps/            health, geocoding, routing, checkpoints,
+│   │   │                    weather, risk, route_analysis, trip_planning
+│   │   └── common/          HTTP client, errors, logging and limits
 │   ├── .env.example
 │   ├── manage.py
 │   └── requirements.txt
 ├── docs/
-│   └── BACKEND_API.md
 └── README.md
 ```
 
-| Part | Responsibility |
-|---|---|
-| `config/` | Project settings, and checking environment variables at startup |
-| `src/common/` | Code shared by the apps, such as the HTTP client, error handling, logging and rate limits |
-| `src/apps/` | One app for each area of the system |
-| Controllers | Receive requests, call a service and return the response |
-| Services | Contain the application logic |
-| Providers | Call external APIs and convert their responses to a common format |
-| Serializers | Validate requests and format responses |
+## Quick Start
 
-Trips are not saved, so there are no repositories or custom database models.
+You need Python 3.12 or later, and free API keys from [TomTom](https://developer.tomtom.com/) and [Geoapify](https://www.geoapify.com/). These commands are for Windows PowerShell. The [setup guide](docs/SETUP_GUIDE.md) also covers Linux and macOS.
 
-## How It Works
-
-1. The driver searches for an origin and a destination.
-2. The driver submits the departure time, cargo weight and, if needed, truck dimensions and checkpoint distance.
-3. The backend requests truck routes and removes any that are nearly the same.
-4. It places checkpoints along each route and estimates the arrival time at each one.
-5. It gets the forecast for every checkpoint. Locations shared by several routes are requested once.
-6. It works out a risk level for each checkpoint from the wind, rain, snow and cargo weight.
-7. It adds up the risky miles on each route and ranks the routes. Lower risk comes first, and travel time is compared last.
-8. It returns the routes with a recommendation and the reason for it. Routes with No Travel conditions or missing weather are not recommended, so sometimes there is no recommendation.
-
-The response also contains a token that can be used to request the 48-hour timeline for the same trip.
-
-## Getting Started
-
-You need Git, Python 3.12 or later, and API keys from [TomTom](https://developer.tomtom.com/) and [Geoapify](https://www.geoapify.com/). Open-Meteo does not need a key.
-
-**1. Clone the repository**
-
-```bash
+```powershell
 git clone https://github.com/Sadasiba2001/HaulVeyra.git
 cd HaulVeyra/Backend
-```
-
-Run all the remaining commands from the `Backend` folder.
-
-**2. Create and activate a virtual environment**
-
-Windows (PowerShell):
-
-```powershell
 python -m venv venv
 venv\Scripts\Activate.ps1
-```
-
-Linux or macOS:
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-```
-
-**3. Install the dependencies**
-
-```bash
 pip install -r requirements.txt
-```
-
-**4. Create the `.env` file**
-
-Windows (PowerShell):
-
-```powershell
 Copy-Item .env.example .env
 ```
 
-Linux or macOS:
+Fill in `SECRET_KEY`, `TOMTOM_APP_ID`, `TOMTOM_API_KEY` and `GEOAPIFY_API_KEY` in `.env`, then run:
 
-```bash
-cp .env.example .env
-```
-
-**5. Fill in the required values**
-
-Open `.env` and replace the placeholders for `SECRET_KEY`, `TOMTOM_APP_ID`, `TOMTOM_API_KEY` and `GEOAPIFY_API_KEY`. You can generate a secret key with:
-
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(50))"
-```
-
-Set the Geoapify address to:
-
-```text
-GEOCODING_API_URL=https://api.geoapify.com/v1/geocode/search
-```
-
-The other values can stay as they are. Do not commit `.env`.
-
-**6. Run the migrations and start the server**
-
-```bash
+```powershell
 python manage.py migrate
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/api/v1/health/` to check that the server is running.
+Open `http://127.0.0.1:8000/api/v1/health/` to check that it works.
 
-## Environment Variables
+## API Overview
 
-| Variable | Purpose | Required |
-|---|---|---|
-| `SECRET_KEY` | Django secret key, also used to sign timeline tokens | Yes |
-| `TOMTOM_APP_ID` | TomTom application ID | Yes |
-| `TOMTOM_API_KEY` | TomTom API key | Yes |
-| `GEOCODING_API_URL` | Geoapify geocoding address | Yes |
-| `GEOAPIFY_API_KEY` | Geoapify API key | Yes |
-| `ALLOWED_HOSTS` | Host names the server accepts, separated by commas | When `DEBUG` is off |
-| `DEBUG` | Django debug mode, off by default | No |
-| `LOG_LEVEL` | Amount of logging | No |
-| `GEOCODING_FALLBACK_ENABLED` | Use Photon when Geoapify is unavailable | No |
-| `ROUTING_FALLBACK_ENABLED` | Use Valhalla when TomTom is unavailable | No |
-| `WEATHER_CACHE_TTL_SECONDS` | How long forecasts are reused | No |
-| `TRIP_PLANNING_TIMEOUT_SECONDS` | Time limit for planning a trip | No |
-| `TRIP_PLANNING_RATE_LIMIT` | Trip requests allowed for each client | No |
-| `TRUSTED_PROXY_COUNT` | Number of proxies in front of the server | No |
-| `REDIS_URL` | Shared cache for several server processes | No |
-
-`REDIS_URL` also needs the `redis` Python package, which is not in `requirements.txt`. This option has not been tested with a real Redis server.
-
-`Backend/.env.example` contains every variable, and the [API documentation](docs/BACKEND_API.md) lists the defaults.
-
-## API Endpoints
-
-| Method | Path | Description |
+| Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/v1/health/` | Check that the service is running |
 | GET | `/api/v1/geocoding/autocomplete/` | Search for US locations |
@@ -189,55 +94,33 @@ Open `http://127.0.0.1:8000/api/v1/health/` to check that the server is running.
 | POST | `/api/v1/trips/plan/` | Compare routes by weather risk and get a recommendation |
 | POST | `/api/v1/weather/timeline/` | Get the 48-hour forecast along a planned trip |
 
-To plan a trip from Chicago to Denver, save this as `trip.json`:
+## Documentation
 
-```json
-{
-  "origin": { "latitude": 41.8781, "longitude": -87.6298 },
-  "destination": { "latitude": 39.7392, "longitude": -104.9903 },
-  "departure_time": "2026-12-22T08:00:00-06:00",
-  "cargo_weight_lb": 35000,
-  "checkpoint_interval_miles": 25
-}
-```
-
-Change `departure_time` to a time within the next 10 days, and keep the UTC offset. Then send the request (in Windows PowerShell, use `curl.exe` instead of `curl`):
-
-```bash
-curl -X POST http://127.0.0.1:8000/api/v1/trips/plan/ -H "Content-Type: application/json" -d "@trip.json"
-```
-
-All fields, responses and error codes are described in [docs/BACKEND_API.md](docs/BACKEND_API.md).
-
-## Running Tests
-
-From the `Backend` folder, with the virtual environment active and `.env` filled in:
-
-```bash
-python manage.py check
-python manage.py test
-```
-
-The tests use mocked providers, so they make no external requests and use no API quota.
+| Document | Contents |
+|---|---|
+| [Setup guide](docs/SETUP_GUIDE.md) | Installation, environment variables, troubleshooting |
+| [API reference](docs/BACKEND_API.md) | Requests, responses and errors |
+| [Frontend integration](docs/FRONTEND_INTEGRATION.md) | Using the API from React and TypeScript |
+| [Risk and recommendation](docs/RISK_AND_RECOMMENDATION.md) | Weather thresholds, cargo rules and ranking |
+| [Architecture](docs/ARCHITECTURE.md) | Structure, workflow and design decisions |
+| [Testing](docs/TESTING.md) | Running tests, live results and untested areas |
+| [Deployment](docs/DEPLOYMENT.md) | Production settings and open issues |
 
 ## Current Limitations
 
 - **Safety:** a recommendation compares forecasts. It does not guarantee safe travel. Drivers must still check current conditions, road closures and official warnings.
-- **Truck restrictions:** truck size and weight are sent to the routing provider, but the result is not a legal clearance check. The Valhalla fallback also ignores traffic.
-- **Arrival times:** mandatory driver rest breaks are not included, so arrival times on long trips will be too early.
-- **Forecast range:** forecasts reach about 15 days ahead and change over time. Checkpoints beyond that range have no weather.
-- **Weather coverage:** weather is checked at the checkpoints, not along every mile. Conditions between them can be different.
-- **API limits:** the free weather allowance is limited. A cross-country trip with 10-mile checkpoints can use it up and return a partial result. Sending the request again after a minute usually completes it.
-- **Provider availability:** if the routing providers are down, trips cannot be planned. If the weather provider is down, routes are returned without a recommendation.
-- **Several server processes:** limits and cached forecasts are kept separately in each process by default.
-- **Licensing:** the TomTom terms for public use still need to be confirmed. Open-Meteo's free service is for non-commercial use only. Resolve both before deploying publicly.
+- **Routes:** some trips have fewer than three sensible truck routes. Truck size and weight guide the route, but this is not a legal clearance check.
+- **Arrival times:** driver rest breaks are not included, so arrival times on long trips will be too early.
+- **Forecasts:** they reach about 15 days ahead, change over time, and are checked only at the checkpoints.
+- **Weather quota:** a cross-country trip with 10-mile checkpoints can use up the free allowance and return a partial result. Trying again after a minute usually completes it.
+- **Providers:** without a routing provider, trips cannot be planned. Without weather, routes are returned with no recommendation.
+- **Licensing:** the TomTom terms for public use are not confirmed, and Open-Meteo's free service is for non-commercial use only. Do not deploy publicly before this is resolved.
 
 ## Project Status
 
 | Part | Status |
 |---|---|
-| Location search, truck routing and trip planning API | Implemented |
-| Weather risk, route comparison and 48-hour timeline API | Implemented |
-| Frontend with a map, weather heatmap and time slider | Not started |
-| Cross-origin (CORS) setup for the frontend | Not started |
+| Backend API | Complete |
+| CORS setup for the frontend | Not started |
+| Frontend | Not started |
 | Public deployment | Not started; waiting on licensing |
