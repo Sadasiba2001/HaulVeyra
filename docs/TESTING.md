@@ -6,7 +6,7 @@ Last checked on 2026-12-22, with Python 3.13 and Node.js on Windows.
 
 | Check | Result |
 |---|---|
-| `python manage.py test` | 314 tests, all passing |
+| `python manage.py test` | 323 tests, all passing |
 | `python manage.py check` | No issues |
 | `python manage.py makemigrations --check --dry-run` | No changes detected |
 
@@ -14,7 +14,7 @@ Last checked on 2026-12-22, with Python 3.13 and Node.js on Windows.
 
 | Check | Result |
 |---|---|
-| `npm test` | 260 tests, all passing |
+| `npm test` | 261 tests, all passing. Two map tests sometimes fail on timing in a full run; see [Known test issues](#known-test-issues) |
 | `npm run typecheck`, `npm run lint`, `npm run format:check` | No issues |
 | `npm run build` | Passes, with a warning that the separate map file is larger than 500 KB |
 | `npm audit` | No known vulnerabilities |
@@ -43,7 +43,7 @@ Each app keeps its tests in a `tests/` folder. `factories.py` files build test d
 | Location | Tests | What they cover |
 |---|---|---|
 | `src/apps/checkpoints` | 16 | Intervals, positions, arrival times, invalid shapes |
-| `src/apps/geocoding` | 40 | Search by country, order of results, address of a point, fallback, provider responses, API |
+| `src/apps/geocoding` | 49 | Search by country, order of results, nearby results, match labels, house numbers, address of a point, fallback, provider responses, API |
 | `src/apps/health` | 3 | Health endpoint |
 | `src/apps/risk` | 14 | Thresholds, cargo rules, missing values |
 | `src/apps/route_analysis` | 25 | Miles, average risk, ranking, recommendation |
@@ -93,7 +93,7 @@ The tests use Vitest and React Testing Library, and act like a user: they type, 
 
 | Location in `Frontend/src/` | Tests | What they cover |
 |---|---|---|
-| `features/trip-planner` | 74 | Form, validation, search by country, coordinates, units, time zones, planning errors |
+| `features/trip-planner` | 75 | Form, validation, search by country, match labels, coordinates, units, time zones, planning errors |
 | `features/map` | 54 | Route decoding, map data, weather shading, selection, choosing points, dragging markers, device position, map failures |
 | `lib` | 48 | API client, errors, unit conversions and formatting |
 | `features/weather` | 25 | Slider, playback, missing hours, one request for each trip |
@@ -101,6 +101,10 @@ The tests use Vitest and React Testing Library, and act like a user: they type, 
 | `config` | 15 | Environment and risk levels |
 | `components` | 21 | Layout, phone sheet, themes and shared components |
 | `app`, `features/connection` | 8 | Request retries and backend status |
+
+### Known test issues
+
+In a full `npm test` run, "sets both ends from clicks on the empty map" and "keeps one map through selection, layer, hour and theme changes" sometimes fail because a popup or map appears too late. Both pass when their files run alone, and the earlier commit `ae1e31a` fails the same way, so the cause is test timing, not a recent change.
 
 ## Browser checks
 
@@ -167,6 +171,20 @@ Run on 2026-12-22 with TomTom truck routing and Open-Meteo. Every trip had compl
 In Chrome, at desktop, tablet and phone sizes: choosing by search, coordinates, map click, map button and simulated device position; dragging a marker; and switching units. One marker drag sent one address request and no route request. Switching units sent none.
 
 Known gaps in the location data: a few industrial estates are missing, some railway stations are listed only under the name of their city, and "Berhampur" lists a small town before the city, which is named Brahmapur.
+
+### Location search ranking
+
+Run on 2026-12-22 with 32 recorded Geoapify searches in India and the United States, compared before and after the ranking change.
+
+| Case | Before | After |
+|---|---|---|
+| Full street address in Gachibowli, searched near Gachibowli | A building 8 km away first | A building 2 km away first |
+| "Gachi" near Hyderabad | Villages in West Bengal and Tripura first | Gachibowli first |
+| "Manchesar Industrial Estate" near Bhubaneswar | Estates in other states first | The Mancheswar result first |
+| "Denver" near Chicago | Denver, Colorado first | Unchanged |
+| "99999 Whitehead St, Key West" | Shown as an exact address | Marked partial; the house number is reported as not found |
+
+Still not solved, because the provider does not return the place: Puri in Odisha when searching near Hyderabad, and the main railway stations of Hyderabad and Bhubaneswar.
 
 ### Trips
 

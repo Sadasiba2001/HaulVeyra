@@ -10,7 +10,8 @@ It has a Django API and a React web application. Both work locally; the project 
 
 ## Features
 
-- **Location search:** cities, addresses, airports, industrial areas and postcodes in the United States and India.
+- **Location search:** cities, addresses, airports, industrial areas and postcodes in the United States and India. Among similar matches, places near the other end of the trip come first.
+- **Match labels:** results that do not match every typed word are marked as partial. If a typed house number is not found, the list says so and offers to choose the point on the map.
 - **Other ways to choose a place:** click the map, drag a marker, use your location, or type coordinates such as `20.2961, 85.8245`.
 - **Truck routes:** up to three different routes, based on the truck's size, weight and axles.
 - **Checkpoints:** points every 10, 25 or 50 miles, each with an estimated arrival time.
@@ -143,6 +144,7 @@ Open `http://localhost:5174`. If the backend uses another port, change `BACKEND_
 - **Safety:** a recommendation compares forecasts. It does not guarantee safe travel. Drivers must still check current conditions, road closures and official warnings.
 - **Routes:** some trips have fewer than three sensible truck routes. Truck size and weight guide the route, but this is not a legal clearance check.
 - **Countries:** both ends of a trip must be in the same country. Trips across a border are not supported.
+- **Location data:** many small businesses and house numbers, especially in India, are missing from the search data. Choose the point on the map when the exact building is not listed. The public Photon server used as the search fallback has no availability guarantee.
 - **Trucks in India:** map data for height, width and weight limits is incomplete, and city entry times for trucks are not included. The application says so with each trip.
 - **Arrival times:** driver rest breaks are not included, so arrival times on long trips will be too early.
 - **Forecasts:** they reach about 15 days ahead, change over time, and are checked only at the checkpoints.

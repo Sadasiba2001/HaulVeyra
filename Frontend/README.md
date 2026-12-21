@@ -69,13 +69,14 @@ Server data stays in TanStack Query. The stores hold only what the user has chos
 
 | Way         | How it works                                                                     |
 | ----------- | -------------------------------------------------------------------------------- |
-| Search      | Suggestions from the chosen country, nearest to the other end of the trip first  |
+| Search      | Suggestions from the chosen country. Nearby places come first among similar ones |
 | Coordinates | Latitude, then longitude, in the search field: `20.2961, 85.8245`                |
 | Map         | Click an empty place, or use the map button beside a field                       |
 | Marker      | Drag the origin or destination. An invalid move can be put back                  |
 | My location | Asked for only when the button is pressed. It needs HTTPS, except on `localhost` |
 
 - Every way creates the same `SelectedLocation` object and applies it in `use-location-selection.ts`.
+- Search results that do not match every typed word are marked "Partial". If a typed house number is not found, the list offers the map instead.
 - The chosen point is kept exactly. If the nearest address is more than 100 m away, the text starts with "Near".
 - Addresses are looked up after a click or drag ends, never while the map or marker moves.
 - After a change, the previous result stays visible and is marked as out of date. Routes are requested only by **Analyze routes**.
