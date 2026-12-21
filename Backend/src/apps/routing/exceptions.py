@@ -7,8 +7,8 @@ class LocationNotRoutableError(InvalidInputError):
 
 
 class UnsupportedTripAreaError(InvalidInputError):
-    default_message = 'Trips must start, end and stay within the United States'
-    default_code = 'outside_united_states'
+    default_message = 'Trips must start, end and stay within one supported country'
+    default_code = 'outside_supported_area'
 
 
 class RouteNotFoundError(ResourceNotFoundError):

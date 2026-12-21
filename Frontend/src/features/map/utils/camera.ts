@@ -1,7 +1,8 @@
 import type { LngLatBoundsLike, Map as MapInstance } from 'maplibre-gl'
+import type { CameraTarget } from '@/stores/map-store'
 
-const LARGEST_PADDING = { top: 100, bottom: 140, left: 64, right: 88 }
-const LARGEST_PADDING_SHARES = { top: 0.34, bottom: 0.28, left: 0.12, right: 0.18 }
+const LARGEST_PADDING = { top: 136, bottom: 140, left: 64, right: 88 }
+const LARGEST_PADDING_SHARES = { top: 0.4, bottom: 0.28, left: 0.12, right: 0.18 }
 const MOVE_DURATION_MS = 220
 const EDGE_PX = 40
 const SIDE_PANEL_PX = 410
@@ -12,7 +13,12 @@ const MANUAL_EVENT = { isManualMove: true }
 
 type CameraEvent = Partial<typeof FIT_EVENT & typeof MANUAL_EVENT & { originalEvent: unknown }>
 
-export function fitBounds(map: MapInstance, bounds: LngLatBoundsLike, duration = MOVE_DURATION_MS) {
+export function fitBounds(
+  map: MapInstance,
+  bounds: LngLatBoundsLike,
+  duration = MOVE_DURATION_MS,
+  event: CameraEvent = FIT_EVENT,
+) {
   const { clientWidth, clientHeight } = map.getContainer()
   const limit = (side: keyof typeof LARGEST_PADDING, size: number) =>
     Math.min(LARGEST_PADDING[side], size * LARGEST_PADDING_SHARES[side])
@@ -28,7 +34,19 @@ export function fitBounds(map: MapInstance, bounds: LngLatBoundsLike, duration =
       },
       duration,
     },
-    FIT_EVENT,
+    event,
+  )
+}
+
+export function moveToTarget(map: MapInstance, target: CameraTarget) {
+  if ('bounds' in target) {
+    fitBounds(map, target.bounds, MOVE_DURATION_MS, MANUAL_EVENT)
+    return
+  }
+  const { center, zoom } = target
+  map.easeTo(
+    { center: [center.longitude, center.latitude], zoom, duration: MOVE_DURATION_MS },
+    MANUAL_EVENT,
   )
 }
 

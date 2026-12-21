@@ -5,7 +5,6 @@ import { useWeatherReader } from '@/features/weather/hooks/use-weather-reader'
 import { useCheckpointFocus } from '../hooks/use-checkpoint-focus'
 import { useCheckpointRisk } from '../hooks/use-checkpoint-risk'
 import { useCorridorLayer } from '../hooks/use-corridor-layer'
-import { useMapInteractions } from '../hooks/use-map-interactions'
 import { useMapSelection } from '../hooks/use-map-selection'
 import { useTripSources } from '../hooks/use-trip-sources'
 import type { MapPalette } from '../config/map-palette'
@@ -27,7 +26,6 @@ export function TripOverlay({ map, mapRoutes, features, palette }: TripOverlayPr
 
   useTripSources(map, features)
   useMapSelection(map)
-  useMapInteractions(map)
   useCheckpointRisk(map, checkpoints, readings)
   useCheckpointFocus(map, checkpoints)
   const { isSupported } = useCorridorLayer(map, mapRoutes, readings, palette)

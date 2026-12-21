@@ -2,6 +2,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { isChoosingForPanel, useLocationPickerStore } from '@/stores/location-picker-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { useSheetDrag } from './use-sheet-drag'
 
@@ -49,6 +50,17 @@ export function MobileSheet({ title, isHidden, children }: MobileSheetProps) {
       useWorkspaceStore.subscribe(({ isEditingTrip }, previous) => {
         if (isEditingTrip !== previous.isEditingTrip) {
           setSnapPoint(isEditingTrip ? 'expanded' : 'half')
+        }
+      }),
+    [],
+  )
+
+  useEffect(
+    () =>
+      useLocationPickerStore.subscribe((state, previous) => {
+        const isChoosing = isChoosingForPanel(state)
+        if (isChoosing !== isChoosingForPanel(previous)) {
+          setSnapPoint(isChoosing ? 'compact' : 'expanded')
         }
       }),
     [],

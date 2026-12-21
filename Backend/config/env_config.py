@@ -18,6 +18,8 @@ from pydantic import (
 )
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+from src.common.geography.countries import COUNTRIES, Country
+
 ENV_FILE_PATH = Path(__file__).resolve().parent.parent / '.env'
 
 
@@ -50,6 +52,8 @@ class EnvironmentSettings(BaseSettings):
     log_level: LogLevel = 'INFO'
     https_only: bool = False
     hsts_seconds: NonNegativeInt = 0
+
+    supported_country_codes: Annotated[tuple[str, ...], NoDecode] = ('US', 'IN')
 
     http_connect_timeout_seconds: PositiveFloat = 5
     http_read_timeout_seconds: PositiveFloat = 10
@@ -95,18 +99,30 @@ class EnvironmentSettings(BaseSettings):
     trip_planning_rate_limit: RateLimit = '5/minute'
     redis_url: RequiredSecret | None = None
 
-    @field_validator('allowed_hosts', mode='before')
+    @field_validator('allowed_hosts', 'supported_country_codes', mode='before')
     @classmethod
-    def split_comma_separated_hosts(cls, value: Any) -> Any:
+    def split_comma_separated_values(cls, value: Any) -> Any:
         if isinstance(value, str):
-            return [host.strip() for host in value.split(',') if host.strip()]
+            return [item.strip() for item in value.split(',') if item.strip()]
         return value
+
+    @field_validator('supported_country_codes')
+    @classmethod
+    def require_known_countries(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        codes = tuple(dict.fromkeys(value.upper() for value in values))
+        if not codes or any(code not in COUNTRIES for code in codes):
+            raise ValueError(f'Use one or more of: {", ".join(COUNTRIES)}')
+        return codes
 
     @model_validator(mode='after')
     def require_allowed_hosts_outside_debug(self) -> Self:
         if not self.debug and not self.allowed_hosts:
             raise ValueError('ALLOWED_HOSTS must be set when DEBUG is disabled')
         return self
+
+    @property
+    def supported_countries(self) -> tuple[Country, ...]:
+        return tuple(COUNTRIES[code] for code in self.supported_country_codes)
 
 
 def format_validation_errors(error: ValidationError) -> str:

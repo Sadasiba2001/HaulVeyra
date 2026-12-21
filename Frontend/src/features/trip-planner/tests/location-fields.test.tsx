@@ -5,11 +5,12 @@ import {
   chooseLocation,
   failure,
   readQuery,
+  reverseResult,
   renderApp,
   searchResult,
   success,
 } from '@/test/render-app'
-import { chicago, denver } from '@/test/trip-fixtures'
+import { bhubaneswarAirport, chicago, denver, puri } from '@/test/trip-fixtures'
 
 const springfield = { ...chicago, name: 'Springfield', formatted_address: 'Springfield, IL' }
 
@@ -19,6 +20,11 @@ function getOrigin() {
 
 function getDestination() {
   return screen.getByRole('combobox', { name: 'Destination' })
+}
+
+async function chooseCountry(name: string) {
+  await userEvent.click(screen.getByRole('combobox', { name: 'Country' }))
+  await userEvent.click(await screen.findByRole('option', { name }))
 }
 
 async function waitForDebounce() {
@@ -132,7 +138,9 @@ describe('LocationFields', () => {
     await userEvent.type(getOrigin(), '{Backspace}')
     expect(getOrigin()).toHaveValue('Chicago, I')
     await userEvent.click(screen.getByRole('button', { name: 'Analyze routes' }))
-    expect(await screen.findByText('Choose an origin from the suggestions.')).toBeVisible()
+    expect(
+      await screen.findByText('Choose an origin from the suggestions or the map.'),
+    ).toBeVisible()
     expect(app.getPlanRequests()).toHaveLength(0)
 
     await userEvent.click(screen.getByRole('button', { name: 'Clear origin' }))
@@ -150,5 +158,78 @@ describe('LocationFields', () => {
     expect(getOrigin()).toHaveValue('Denver, CO')
     expect(getDestination()).toHaveValue('Chicago, IL')
     expect(screen.getByText(/MST \(America\/Denver\)/)).toBeVisible()
+  })
+
+  it('searches in the chosen country and near the other end of the trip', async () => {
+    const app = renderApp({ search: () => searchResult([puri, bhubaneswarAirport]) })
+    await chooseCountry('India')
+
+    await userEvent.type(getOrigin(), 'puri')
+    const [city, airport] = await screen.findAllByRole('option')
+    expect(city).toHaveTextContent('PuriOdisha, IndiaCity')
+    expect(airport).toHaveTextContent('Bhubaneswar, Odisha, IndiaAirport')
+    expect(app.getSearches()[0]?.params).toMatchObject({ query: 'puri', country: 'IN' })
+    expect(app.getSearches()[0]?.params).not.toHaveProperty('near_latitude', expect.anything())
+
+    await userEvent.click(city as HTMLElement)
+    expect(getOrigin()).toHaveValue('Puri, Odisha')
+    expect(screen.getByText(/IST \(Asia\/Kolkata\)/)).toBeVisible()
+
+    await userEvent.type(getDestination(), 'airport')
+    await screen.findAllByRole('option')
+    expect(app.getSearches()[1]?.params).toMatchObject({
+      near_latitude: puri.latitude,
+      near_longitude: puri.longitude,
+    })
+  })
+
+  it('clears locations of the previous country', async () => {
+    renderApp()
+    await chooseLocation('Origin', 'chic', /Chicago/)
+    await chooseLocation('Destination', 'denv', /Denver/)
+    await chooseCountry('India')
+
+    expect(getOrigin()).toHaveValue('')
+    expect(getDestination()).toHaveValue('')
+    await userEvent.type(getOrigin(), 'zzzzz')
+    expect(await screen.findByText(/No matching places in India/)).toBeVisible()
+  })
+
+  it('rejects a trip between two countries', async () => {
+    const app = renderApp({ search: () => searchResult([chicago, puri]) })
+    await chooseLocation('Origin', 'chicago', /Chicago/)
+    await chooseLocation('Destination', 'puri', /Puri/)
+
+    expect(await screen.findByText(/must be in the same country/)).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Analyze routes' }))
+    expect(app.getPlanRequests()).toHaveLength(0)
+  })
+
+  it('finds typed coordinates without a text search and keeps them exactly', async () => {
+    const app = renderApp({ reverse: (config) => reverseResult(puri, config) })
+    await userEvent.type(getOrigin(), '20.2961, 85.8245')
+    const option = await screen.findByRole('option')
+    expect(option).toHaveTextContent('Latitude 20.2961, longitude 85.8245')
+    await userEvent.click(option)
+
+    expect(getOrigin()).toHaveValue('Puri, Odisha')
+    expect(app.getReverseRequests()).toEqual([{ latitude: 20.2961, longitude: 85.8245 }])
+    expect(app.getSearches()).toHaveLength(0)
+  })
+
+  it('explains invalid coordinates and points outside the supported countries', async () => {
+    const app = renderApp({
+      reverse: () => failure(400, { code: 'location_outside_supported_area' }),
+    })
+    await userEvent.type(getOrigin(), '95.1, 85.8')
+    expect(await screen.findByText(/Latitude goes from -90 to 90/)).toBeVisible()
+    expect(app.getReverseRequests()).toHaveLength(0)
+
+    await userEvent.clear(getOrigin())
+    await userEvent.type(getOrigin(), '15.5, 88.2')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'This point is not on land in the United States or India.',
+    )
+    expect(app.getSearches()).toHaveLength(0)
   })
 })

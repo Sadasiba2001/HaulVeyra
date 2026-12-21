@@ -1,12 +1,12 @@
 # Testing
 
-Last checked on 2026-12-21, with Python 3.13 and Node.js on Windows.
+Last checked on 2026-12-22, with Python 3.13 and Node.js on Windows.
 
 **Backend**
 
 | Check | Result |
 |---|---|
-| `python manage.py test` | 286 tests, all passing |
+| `python manage.py test` | 314 tests, all passing |
 | `python manage.py check` | No issues |
 | `python manage.py makemigrations --check --dry-run` | No changes detected |
 
@@ -14,7 +14,7 @@ Last checked on 2026-12-21, with Python 3.13 and Node.js on Windows.
 
 | Check | Result |
 |---|---|
-| `npm test` | 211 tests, all passing |
+| `npm test` | 260 tests, all passing |
 | `npm run typecheck`, `npm run lint`, `npm run format:check` | No issues |
 | `npm run build` | Passes, with a warning that the separate map file is larger than 500 KB |
 | `npm audit` | No known vulnerabilities |
@@ -43,15 +43,15 @@ Each app keeps its tests in a `tests/` folder. `factories.py` files build test d
 | Location | Tests | What they cover |
 |---|---|---|
 | `src/apps/checkpoints` | 16 | Intervals, positions, arrival times, invalid shapes |
-| `src/apps/geocoding` | 18 | Search, fallback, provider responses, API |
+| `src/apps/geocoding` | 40 | Search by country, order of results, address of a point, fallback, provider responses, API |
 | `src/apps/health` | 3 | Health endpoint |
 | `src/apps/risk` | 14 | Thresholds, cargo rules, missing values |
 | `src/apps/route_analysis` | 25 | Miles, average risk, ranking, recommendation |
-| `src/apps/routing` | 41 | Providers, distinct routes, extra route search, credit text, API |
+| `src/apps/routing` | 46 | Providers, countries, distinct routes, extra route search, credit text, API |
 | `src/apps/trip_planning` | 39 | Whole workflow, timeline, token, API |
 | `src/apps/weather` | 34 | Forecast selection, cache, quota, provider responses |
 | `src/common` | 86 | HTTP client, errors, limits, logging, time limit, units |
-| `config` | 10 | Environment and cache settings |
+| `config` | 11 | Environment and cache settings |
 
 ### Unit tests
 
@@ -81,6 +81,8 @@ The TomTom, Valhalla, Geoapify, Photon and Open-Meteo tests use sample payloads.
 | Compressed and uncompressed responses | `trip_planning/tests/test_trips_api.py` |
 | Timeouts, retries, rate limits and invalid provider responses | `common/tests/test_http_client.py` |
 | Secrets kept out of logs and errors | `common/tests/test_logging.py`, `test_http_client.py` |
+| Supported countries, trips across a border | `routing/tests/test_routes_api.py`, `test_routing_service.py` |
+| Chosen point kept apart from its nearest address; points at sea or in another country | `geocoding/tests/test_geocoding_service.py`, `test_reverse_api.py` |
 | Invalid input, oversized bodies and unknown URLs | `routing/tests/test_routes_api.py`, `common/tests/test_request_errors.py` |
 
 Paths are relative to `src/apps/` or `src/`.
@@ -91,9 +93,9 @@ The tests use Vitest and React Testing Library, and act like a user: they type, 
 
 | Location in `Frontend/src/` | Tests | What they cover |
 |---|---|---|
-| `features/trip-planner` | 52 | Form, validation, location search, time zones, planning errors |
-| `features/map` | 39 | Route decoding, map data, weather shading, selection, map failures |
-| `lib` | 36 | API client, errors and formatting |
+| `features/trip-planner` | 74 | Form, validation, search by country, coordinates, units, time zones, planning errors |
+| `features/map` | 54 | Route decoding, map data, weather shading, selection, choosing points, dragging markers, device position, map failures |
+| `lib` | 48 | API client, errors, unit conversions and formatting |
 | `features/weather` | 25 | Slider, playback, missing hours, one request for each trip |
 | `features/routes` | 15 | Comparison, recommendation and checkpoint details |
 | `config` | 15 | Environment and risk levels |
@@ -138,6 +140,33 @@ Moving the slider sends no requests. Memory stayed at about 43 MB after ten repe
 The trips below were sent directly to the API.
 
 These were run by hand on 2026-12-21 against a local development server and the real providers. They are not part of the test suite. Each value is one run, so times will vary.
+
+### India and choosing locations
+
+Run on 2026-12-22 with TomTom truck routing and Open-Meteo. Every trip had complete weather and a full timeline.
+
+| Trip | Routes | Recommended route |
+|---|---|---|
+| Bhubaneswar-Puri | 3 | 35.3 mi, 1.4 h |
+| Bhubaneswar-Berhampur (Brahmapur) | 2 | 108.2 mi, 3.3 h |
+| Cuttack-Bhubaneswar | 2 | 18.5 mi, 0.8 h |
+| Hyderabad-Bengaluru | 3 | 356.1 mi, 12.7 h |
+| Gachibowli-Vijayawada | 3 | 194.4 mi, 6.1 h |
+| 20.2961, 85.8245 to 19.8135, 85.8312 | 3 | 40.4 mi, 1.7 h |
+| Chicago-Denver | 3 | 1,012.1 mi, 14.5 h |
+| Detroit-Buffalo | 2 | 362.1 mi, 5.3 h |
+
+| Case | Result |
+|---|---|
+| Bhubaneswar to Chicago | 400, both ends must be in the same country |
+| Point in the Bay of Bengal, Dhaka or Toronto | 400 `location_outside_supported_area` |
+| Destination 10 km off the coast | 400 `location_not_routable` |
+| A larger truck between Mumbai and Pune | A longer route, so some limits are in the map data |
+| A larger truck between Bhubaneswar and Puri | The same route, so the data is not complete |
+
+In Chrome, at desktop, tablet and phone sizes: choosing by search, coordinates, map click, map button and simulated device position; dragging a marker; and switching units. One marker drag sent one address request and no route request. Switching units sent none.
+
+Known gaps in the location data: a few industrial estates are missing, some railway stations are listed only under the name of their city, and "Berhampur" lists a small town before the city, which is named Brahmapur.
 
 ### Trips
 
@@ -192,6 +221,7 @@ Plan a trip in the web application, or start the server and follow [Testing with
 - A real reverse proxy or TLS certificate
 - Linux and macOS
 - Safari, real phones and tablets, and screen readers
+- A real GPS position. The device position was simulated
 - Sustained load
 - A complete live trip on the Valhalla fallback. Only its route request was tried live, for Chicago-Indianapolis and Chicago-Denver.
 

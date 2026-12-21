@@ -1,3 +1,4 @@
+import type { Quantity } from '@/lib/units'
 import type { Hazard, WeatherIssue } from '@/types/trip-plan'
 import type { WeatherMeasurement } from '@/types/weather'
 
@@ -11,18 +12,9 @@ export const ISSUE_MESSAGES: Record<WeatherIssue, string> = {
   time_limit_reached: 'The analysis ran out of time before this place was checked.',
 }
 
-export const MEASUREMENTS: { id: WeatherMeasurement; label: string; unit: 'mph' | 'in/hr' }[] = [
-  { id: 'wind_speed_mph', label: 'Sustained wind', unit: 'mph' },
-  { id: 'wind_gust_mph', label: 'Gusts', unit: 'mph' },
-  { id: 'rain_in_per_hour', label: 'Rain', unit: 'in/hr' },
-  { id: 'snowfall_in_per_hour', label: 'Snowfall', unit: 'in/hr' },
+export const MEASUREMENTS: { id: WeatherMeasurement; label: string; quantity: Quantity }[] = [
+  { id: 'wind_speed_mph', label: 'Sustained wind', quantity: 'speed' },
+  { id: 'wind_gust_mph', label: 'Gusts', quantity: 'speed' },
+  { id: 'rain_in_per_hour', label: 'Rain', quantity: 'rain' },
+  { id: 'snowfall_in_per_hour', label: 'Snowfall', quantity: 'snow' },
 ]
-
-const FORMATTERS = {
-  mph: new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }),
-  'in/hr': new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }),
-}
-
-export function formatMeasurement(value: number | null, unit: 'mph' | 'in/hr'): string {
-  return value === null ? 'Unavailable' : `${FORMATTERS[unit].format(value)} ${unit}`
-}

@@ -4,7 +4,7 @@ import type { SelectedLocation } from '@/types/location'
 import type { CheckpointIntervalMiles, TripPlanRequest } from '@/types/trip-plan'
 import { parseCargoWeight } from './utils/cargo-weight'
 import { resolveDeparture, type DepartureOccurrence } from './utils/departure'
-import { hasValidCoordinates, isSamePlace } from './utils/location'
+import { findTripEndsProblem, hasValidCoordinates } from './utils/location'
 
 const CHECKPOINT_INTERVALS = { '10': 10, '25': 25, '50': 50 } as const satisfies Record<
   string,
@@ -53,12 +53,13 @@ export const EMPTY_TRIP_FORM: TripFormValues = {
 }
 
 function findCargoWeightProblem(text: string): string | null {
-  if (!text.trim()) return 'Enter the cargo weight in pounds.'
+  if (!text.trim()) return 'Enter the cargo weight.'
 
   const weight = parseCargoWeight(text)
   if (Number.isNaN(weight)) return 'Use numbers only, for example 35,000.'
   if (weight < 0) return 'Cargo weight cannot be negative.'
-  if (weight > MAXIMUM_CARGO_WEIGHT_LB) return 'Cargo weight cannot be more than 100,000 lb.'
+  if (weight > MAXIMUM_CARGO_WEIGHT_LB)
+    return 'Cargo weight cannot be more than 100,000 lb (45,359 kg).'
   return null
 }
 
@@ -86,15 +87,11 @@ function readDeparture(values: TripFormValues) {
 }
 
 function findCrossFieldIssues(values: TripFormValues): TripFormIssue[] {
-  const { origin, destination } = values
+  const { origin } = values
   const issues: TripFormIssue[] = []
 
-  if (origin && destination && isSamePlace(origin, destination)) {
-    issues.push({
-      field: 'destination',
-      message: 'Choose a destination that is different from the origin.',
-    })
-  }
+  const endsProblem = findTripEndsProblem(values)
+  if (endsProblem) issues.push({ field: 'destination', message: endsProblem })
   if (origin && !origin.timezone) {
     issues.push({ field: 'origin', message: 'Choose the time zone of the origin below.' })
   }
@@ -123,8 +120,8 @@ function toSubmission(values: TripFormValues): TripSubmission | null {
 }
 
 const tripFormFields = z.object({
-  origin: selectedLocation('Choose an origin from the suggestions.'),
-  destination: selectedLocation('Choose a destination from the suggestions.'),
+  origin: selectedLocation('Choose an origin from the suggestions or the map.'),
+  destination: selectedLocation('Choose a destination from the suggestions or the map.'),
   departureDate: z.string().check(z.minLength(1, 'Choose a departure date.')),
   departureTime: z.string().check(z.minLength(1, 'Enter a departure time.')),
   departureOccurrence: z.enum(['earlier', 'later', '']),

@@ -9,7 +9,8 @@ Related documents: [frontend integration](FRONTEND_INTEGRATION.md), [risk and re
 | Method | URL | Purpose | Limit per client |
 |---|---|---|---|
 | GET | `/api/v1/health/` | Check that the service is running | None |
-| GET | `/api/v1/geocoding/autocomplete/` | Search for US locations | 60 a minute |
+| GET | `/api/v1/geocoding/autocomplete/` | Search for places in the supported countries | 60 a minute |
+| GET | `/api/v1/geocoding/reverse/` | Find the address of a point | Shared with search |
 | POST | `/api/v1/routing/routes/` | Get truck routes without weather | 10 a minute |
 | POST | `/api/v1/trips/plan/` | Plan a trip with weather risk and a recommendation | 5 a minute |
 | POST | `/api/v1/weather/timeline/` | Get the 0-48 hour forecast along a planned trip | 20 a minute |
@@ -70,7 +71,7 @@ Validation errors list field names instead of a `code`. Nested fields are nested
       "latitude": ["Ensure this value is less than or equal to 90."],
       "longitude": ["This field is required."]
     },
-    "destination": { "non_field_errors": ["Location must be within the United States."] },
+    "destination": { "non_field_errors": ["Location must be within United States or India."] },
     "departure_time": ["Include a UTC offset, for example 2026-01-31T08:00:00-06:00."]
   }
 }
@@ -119,9 +120,11 @@ curl http://127.0.0.1:8001/api/v1/health/
 |---|---|---|---|---|
 | `query` | string | Yes | - | 3-200 characters after trimming |
 | `limit` | integer | No | 5 | 1-10 |
+| `country` | string | No | All supported | `US` or `IN` |
+| `near_latitude`, `near_longitude` | number | No | - | Places near this point come first; send both or neither |
 
 ```bash
-curl "http://127.0.0.1:8001/api/v1/geocoding/autocomplete/?query=Chicago&limit=5"
+curl "http://127.0.0.1:8001/api/v1/geocoding/autocomplete/?query=Chicago&country=US&limit=5"
 ```
 
 ```json
@@ -137,9 +140,13 @@ curl "http://127.0.0.1:8001/api/v1/geocoding/autocomplete/?query=Chicago&limit=5
         "latitude": 41.8755616,
         "longitude": -87.6244212,
         "city": "Chicago",
+        "district": "Cook County",
         "state": "Illinois",
+        "postcode": null,
         "country": "United States",
-        "timezone": "America/Chicago"
+        "country_code": "US",
+        "timezone": "America/Chicago",
+        "type": "city"
       }
     ],
     "attributions": [
@@ -151,8 +158,42 @@ curl "http://127.0.0.1:8001/api/v1/geocoding/autocomplete/?query=Chicago&limit=5
 ```
 
 - `provider` is `geoapify` or `photon`.
-- `name`, `city`, `state`, `country` and `timezone` can be `null`. Photon never returns a timezone.
+- `type` is `address`, `airport`, `area`, `city`, `district`, `industrial`, `place`, `postcode`, `state`, `station` or `street`.
+- `name`, `city`, `district`, `state`, `postcode` and `timezone` can be `null`. Photon returns no time zone; it is filled in only for a country that has one, such as India.
+- Results are ordered by how well they match the text, then by importance. Duplicates are removed.
 - If nothing matches, `locations` is empty and the status is still 200.
+
+Status codes: 200, 400, 429, 502, 503, 504.
+
+## Address of a point
+
+`GET /api/v1/geocoding/reverse/`
+
+| Query parameter | Type | Required | Rules |
+|---|---|---|---|
+| `latitude` | number | Yes | -90 to 90 |
+| `longitude` | number | Yes | -180 to 180 |
+
+```bash
+curl "http://127.0.0.1:8001/api/v1/geocoding/reverse/?latitude=20.2961&longitude=85.8245"
+```
+
+```json
+{
+  "success": true,
+  "message": "Location retrieved successfully",
+  "data": {
+    "provider": "geoapify",
+    "location": { "formatted_address": "...", "latitude": 20.2961, "longitude": 85.8245, "timezone": "Asia/Kolkata", "...": "..." },
+    "nearest_address": { "latitude": 20.2965484, "longitude": 85.8246467, "distance_meters": 52.2 },
+    "attributions": []
+  }
+}
+```
+
+- `location` has the same fields as a search result. Its coordinates are always the point that was sent.
+- `nearest_address` is where the address itself is. It is `null` when there is no address, and `formatted_address` then contains the coordinates.
+- A point at sea or in another country returns 400 `location_outside_supported_area`.
 
 Status codes: 200, 400, 429, 502, 503, 504.
 
@@ -164,8 +205,8 @@ Returns routes without weather or risk. Most clients should use [trip planning](
 
 | Field | Type | Required | Default | Rules |
 |---|---|---|---|---|
-| `origin` | object | Yes | - | `latitude` and `longitude`, inside the United States |
-| `destination` | object | Yes | - | As above, and different from the origin |
+| `origin` | object | Yes | - | `latitude` and `longitude`, inside a supported country |
+| `destination` | object | Yes | - | As above, in the same country as the origin, and different from it |
 | `departure_time` | string | Yes | - | UTC offset required; from now to 10 days ahead |
 | `cargo_weight_lb` | number | Yes | - | 0-100,000 |
 | `empty_truck_weight_lb` | number | No | 35,000 | 5,000-80,000 |
@@ -378,7 +419,7 @@ curl -X POST http://127.0.0.1:8001/api/v1/trips/plan/ \
 | `hazards` | Always wind, rain and snow. Their values are in `weather` |
 | `failed_routes` | Routes that could not be analysed: `route_id`, `code`, `reason` |
 | `warnings` | Apply to this trip |
-| `limitations` | General limits, and a note when extra routes were searched for |
+| `limitations` | General limits, notes about truck data in the country, and a note when extra routes were searched for |
 | `timeline_token` | Send it to the [timeline](#weather-timeline) endpoint |
 
 ### Possible values
@@ -536,7 +577,8 @@ Status codes: 200, 400, 413, 415, 429.
 | 400 | Field names | Invalid input |
 | 400 | `parse_error` | Malformed JSON |
 | 400 | `location_not_routable` | A location is not near a road for trucks |
-| 400 | `outside_united_states` | Every route leaves the United States |
+| 400 | `location_outside_supported_area` | The point is not on land in a supported country |
+| 400 | `outside_supported_area` | Every route leaves the country of the trip |
 | 400 | `invalid_timeline_token` | The token was changed or is not valid |
 | 400 | `expired_timeline_token` | The token is too old; plan the trip again |
 | 404 | `route_not_found` | No truck route exists |

@@ -2,7 +2,9 @@ import { useCallback, useState } from 'react'
 import { Map as MapInstance, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { BASEMAP_SOURCE_ID, UNITED_STATES_BOUNDS } from '../config/map-config'
+import { COUNTRIES } from '@/config/countries'
+import { usePreferencesStore } from '@/stores/preferences-store'
+import { BASEMAP_SOURCE_ID } from '../config/map-config'
 import { readMapPalette } from '../config/map-palette'
 import { createMapStyle } from '../config/map-style'
 import { setMapImages } from '../layers/map-images'
@@ -16,7 +18,7 @@ function createMap(container: HTMLElement): MapInstance {
   const map = new MapInstance({
     container,
     style: createMapStyle(palette),
-    bounds: UNITED_STATES_BOUNDS,
+    bounds: COUNTRIES[usePreferencesStore.getState().country].mapBounds,
     fitBoundsOptions: { padding: 24 },
     maxZoom: MAXIMUM_ZOOM,
     maxPitch: 0,

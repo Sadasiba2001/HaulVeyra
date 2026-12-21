@@ -24,8 +24,8 @@ const PROBLEMS_BY_STATUS = new Map([
 
 const ADVICE_BY_CODE = new Map([
   ['route_not_found', 'Try a different origin or destination.'],
-  ['location_not_routable', 'Choose a nearby address on a main road.'],
-  ['outside_united_states', 'Choose locations that can be connected inside the United States.'],
+  ['location_not_routable', 'Move the marker closer to a main road, or choose a nearby address.'],
+  ['outside_supported_area', 'Choose locations that can be connected inside one country.'],
 ])
 
 export interface FieldProblem {

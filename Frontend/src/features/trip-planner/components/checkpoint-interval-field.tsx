@@ -1,10 +1,12 @@
 import { useId } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useUnits } from '@/hooks/use-units'
 import { CHECKPOINT_INTERVAL_OPTIONS, type TripFormValues } from '../schemas'
 
 export function CheckpointIntervalField() {
   const { control } = useFormContext<TripFormValues>()
+  const units = useUnits()
   const labelId = useId()
 
   return (
@@ -24,7 +26,7 @@ export function CheckpointIntervalField() {
           >
             {CHECKPOINT_INTERVAL_OPTIONS.map((interval) => (
               <ToggleGroupItem key={interval} value={interval}>
-                {interval} mi
+                {units.format(Number(interval), 'distance')}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>

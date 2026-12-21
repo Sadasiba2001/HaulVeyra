@@ -11,6 +11,10 @@ export const chicago: LocationSuggestion = {
   state: 'Illinois',
   country: 'United States',
   timezone: 'America/Chicago',
+  district: null,
+  postcode: null,
+  country_code: 'US',
+  type: 'city',
 }
 
 export const denver: LocationSuggestion = {
@@ -22,6 +26,40 @@ export const denver: LocationSuggestion = {
   state: 'Colorado',
   country: 'United States',
   timezone: 'America/Denver',
+  district: null,
+  postcode: null,
+  country_code: 'US',
+  type: 'city',
+}
+
+export const puri: LocationSuggestion = {
+  name: 'Puri',
+  formatted_address: 'Puri, Odisha, India',
+  latitude: 19.80763,
+  longitude: 85.82527,
+  city: 'Puri',
+  district: 'Puri',
+  state: 'Odisha',
+  postcode: '752001',
+  country: 'India',
+  country_code: 'IN',
+  timezone: 'Asia/Kolkata',
+  type: 'city',
+}
+
+export const bhubaneswarAirport: LocationSuggestion = {
+  name: 'Biju Patnaik International Airport',
+  formatted_address: 'Biju Patnaik International Airport, Bhubaneswar, Odisha, India',
+  latitude: 20.24448,
+  longitude: 85.81781,
+  city: 'Bhubaneswar',
+  district: 'Khordha',
+  state: 'Odisha',
+  postcode: '751020',
+  country: 'India',
+  country_code: 'IN',
+  timezone: 'Asia/Kolkata',
+  type: 'airport',
 }
 
 const RISK_ORDER: RiskLevel[] = ['no_travel', 'severe', 'high', 'moderate', 'low', 'unknown']

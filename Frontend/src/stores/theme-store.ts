@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { readPreference, storePreference } from '@/lib/stored-preference'
 
 export type Theme = 'dark' | 'light'
 
@@ -7,22 +8,6 @@ const STORAGE_KEY = 'haulveyra-theme'
 interface ThemeState {
   theme: Theme
   toggleTheme: () => void
-}
-
-function readStoredTheme(): Theme {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark'
-  } catch {
-    return 'dark'
-  }
-}
-
-function storeTheme(theme: Theme) {
-  try {
-    localStorage.setItem(STORAGE_KEY, theme)
-  } catch {
-    return
-  }
 }
 
 function applyTheme(theme: Theme) {
@@ -34,7 +19,7 @@ function applyTheme(theme: Theme) {
 }
 
 export const useThemeStore = create<ThemeState>()((set, get) => {
-  const theme = readStoredTheme()
+  const theme = readPreference<Theme>(STORAGE_KEY, ['dark', 'light'])
   applyTheme(theme)
 
   return {
@@ -42,7 +27,7 @@ export const useThemeStore = create<ThemeState>()((set, get) => {
     toggleTheme: () => {
       const nextTheme = get().theme === 'dark' ? 'light' : 'dark'
       applyTheme(nextTheme)
-      storeTheme(nextTheme)
+      storePreference(STORAGE_KEY, nextTheme)
       set({ theme: nextTheme })
     },
   }

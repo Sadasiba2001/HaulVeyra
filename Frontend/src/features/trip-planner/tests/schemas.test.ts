@@ -50,11 +50,11 @@ describe('tripFormSchema', () => {
 
   it('explains every missing field at once', () => {
     expect(getErrors(EMPTY_TRIP_FORM)).toEqual({
-      origin: 'Choose an origin from the suggestions.',
-      destination: 'Choose a destination from the suggestions.',
+      origin: 'Choose an origin from the suggestions or the map.',
+      destination: 'Choose a destination from the suggestions or the map.',
       departureDate: 'Choose a departure date.',
       departureTime: 'Enter a departure time.',
-      cargoWeightLb: 'Enter the cargo weight in pounds.',
+      cargoWeightLb: 'Enter the cargo weight.',
     })
   })
 
@@ -71,7 +71,7 @@ describe('tripFormSchema', () => {
     const samePlace = toSelectedLocation({ ...chicago, latitude: chicago.latitude + 0.000001 })
     expect(getErrors({ destination: samePlace, cargoWeightLb: '' })).toEqual({
       destination: 'Choose a destination that is different from the origin.',
-      cargoWeightLb: 'Enter the cargo weight in pounds.',
+      cargoWeightLb: 'Enter the cargo weight.',
     })
   })
 
@@ -84,15 +84,15 @@ describe('tripFormSchema', () => {
     ['1,00', 'Use numbers only, for example 35,000.'],
     ['1e4', 'Use numbers only, for example 35,000.'],
     ['-1', 'Cargo weight cannot be negative.'],
-    ['100000.5', 'Cargo weight cannot be more than 100,000 lb.'],
+    ['100000.5', 'Cargo weight cannot be more than 100,000 lb (45,359 kg).'],
   ])('rejects the cargo weight "%s"', (text, message) => {
     expect(getErrors({ cargoWeightLb: text })).toEqual({ cargoWeightLb: message })
   })
 
-  it('formats the cargo weight without changing the number', () => {
-    expect(formatCargoWeight('35000')).toBe('35,000')
-    expect(formatCargoWeight('1234.5678')).toBe('1,234.5678')
-    expect(formatCargoWeight('heavy')).toBe('heavy')
+  it('formats the cargo weight for display', () => {
+    expect(formatCargoWeight('35000', 'imperial')).toBe('35,000')
+    expect(formatCargoWeight('1234.5678', 'imperial')).toBe('1,234.57')
+    expect(formatCargoWeight('heavy', 'imperial')).toBe('heavy')
   })
 
   it.each(['10', '25', '50'] as const)('accepts a %s mile interval', (interval) => {

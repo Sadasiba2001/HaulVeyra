@@ -74,6 +74,28 @@ class RoutingServiceTests(SimpleTestCase):
         with self.assertRaises(UnsupportedTripAreaError):
             self.service.plan_routes(self.request)
 
+    def test_keeps_routes_inside_india(self) -> None:
+        domestic = create_route(create_line(20), country_codes=frozenset({'IND'}))
+        through_nepal = create_route(create_line(27), country_codes=frozenset({'IND', 'NPL'}))
+        self.primary.find_routes.return_value = create_provider_routes(through_nepal, domestic)
+
+        plan = self.service.plan_routes(create_route_request('IN'))
+
+        self.assertEqual(plan.routes, (domestic,))
+        self.assertIn('limits in India may be missing', ' '.join(plan.notices))
+
+    def test_warns_about_roads_not_marked_for_trucks(self) -> None:
+        for has_unclassified_roads in (True, False):
+            with self.subTest(has_unclassified_roads=has_unclassified_roads):
+                self.primary.find_routes.return_value = create_provider_routes(
+                    create_route(
+                        create_line(40), has_unclassified_roads=has_unclassified_roads
+                    )
+                )
+                notices = ' '.join(self.service.plan_routes(self.request).notices)
+                self.assertEqual('open to trucks' in notices, has_unclassified_roads)
+                self.assertNotIn('India', notices)
+
     def test_reports_missing_routes(self) -> None:
         self.primary.find_routes.return_value = create_provider_routes()
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAddress, formatDuration, formatMiles, formatZonedTime } from '../format'
+import { formatAddress, formatDuration, formatZonedTime } from '../format'
 
 describe('formatting', () => {
   it('shows an arrival in the destination zone with its date', () => {
@@ -7,6 +7,14 @@ describe('formatting', () => {
       date: 'Dec 22',
       time: '23:30',
       zone: 'MST',
+    })
+  })
+
+  it('names the India time zone', () => {
+    expect(formatZonedTime('2026-12-22T02:30:00Z', 'Asia/Kolkata')).toEqual({
+      date: 'Dec 22',
+      time: '08:00',
+      zone: 'IST',
     })
   })
 
@@ -22,16 +30,9 @@ describe('formatting', () => {
     expect(formatDuration(seconds)).toBe(text)
   })
 
-  it.each([
-    [2.46, '2.5 mi'],
-    [1003.6, '1,004 mi'],
-    [0, '0 mi'],
-  ])('formats %f miles as %s', (miles, text) => {
-    expect(formatMiles(miles)).toBe(text)
-  })
-
-  it('shortens United States addresses only', () => {
+  it('shortens addresses in supported countries', () => {
     expect(formatAddress('Chicago, IL, United States of America')).toBe('Chicago, IL')
+    expect(formatAddress('Puri, Odisha, India')).toBe('Puri, Odisha')
     expect(formatAddress('Chicago, IL')).toBe('Chicago, IL')
   })
 })

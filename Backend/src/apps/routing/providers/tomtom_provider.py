@@ -62,7 +62,7 @@ class TomTomProvider:
                     'departAt': request.departure_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
                     'traffic': 'true',
                     'avoid': 'borderCrossings',
-                    'sectionType': 'country',
+                    'sectionType': ['country', 'travelMode'],
                     'routeRepresentation': 'encodedPolyline',
                     'extendedRouteRepresentation': ['travelTime', 'distance'],
                     **build_vehicle_parameters(request.truck),
@@ -139,5 +139,9 @@ def normalize_route(route: Mapping[str, Any]) -> Route:
             section['countryCode']
             for section in route['sections']
             if section['sectionType'] == 'COUNTRY'
+        ),
+        has_unclassified_roads=any(
+            section['sectionType'] == 'TRAVEL_MODE' and section['travelMode'] != 'truck'
+            for section in route['sections']
         ),
     )

@@ -8,8 +8,8 @@ from src.apps.routing.entities import ProviderRoutes, Route, RouteRequest, Shapi
 from src.apps.routing.interfaces.shaped_route_provider import ShapedRouteProvider
 from src.apps.routing.services.route_filters import (
     has_backtracking,
-    is_domestic,
     remove_duplicate_routes,
+    select_domestic_routes,
 )
 from src.apps.routing.services.shaping_areas import create_shaping_areas
 from src.common.exceptions import ApplicationError
@@ -31,7 +31,9 @@ class WaypointAlternativesProvider:
 
     def find_routes(self, request: RouteRequest, route_count: int) -> ProviderRoutes:
         provider_routes = self._provider.find_routes(request, route_count)
-        suggested = remove_duplicate_routes(filter(is_domestic, provider_routes.routes))
+        suggested = remove_duplicate_routes(
+            select_domestic_routes(provider_routes.routes, request.countries)
+        )
         if not suggested or len(suggested) >= route_count:
             return provider_routes
 
@@ -50,11 +52,11 @@ class WaypointAlternativesProvider:
         self, request: RouteRequest, suggested: Sequence[Route]
     ) -> tuple[Route, ...]:
         fastest_route = min(suggested, key=get_duration)
+        found = self._find_candidates(request, create_shaping_areas(fastest_route))
         candidates = [
             route
-            for route in self._find_candidates(request, create_shaping_areas(fastest_route))
-            if is_domestic(route)
-            and route.duration_seconds <= fastest_route.duration_seconds * MAXIMUM_DURATION_RATIO
+            for route in select_domestic_routes(found, request.countries)
+            if route.duration_seconds <= fastest_route.duration_seconds * MAXIMUM_DURATION_RATIO
             and not has_backtracking(route)
         ]
         return remove_duplicate_routes([*suggested, *sorted(candidates, key=get_duration)])

@@ -10,6 +10,7 @@ from src.apps.routing.entities import (
     TruckProfile,
 )
 from src.common.attribution import Attribution
+from src.common.geography.countries import COUNTRIES
 from src.common.geography.polyline import Coordinate
 
 DEPARTURE_TIME = datetime(2026, 1, 31, 14, tzinfo=UTC)
@@ -42,7 +43,7 @@ def create_provider_routes(*routes: Route, provider: str = 'tomtom') -> Provider
     )
 
 
-def create_route_request() -> RouteRequest:
+def create_route_request(country_code: str = 'US') -> RouteRequest:
     return RouteRequest(
         origin=(41.8781, -87.6298),
         destination=(39.7392, -104.9903),
@@ -56,4 +57,5 @@ def create_route_request() -> RouteRequest:
             axle_count=5,
             axle_weight_lb=20_000,
         ),
+        countries=(COUNTRIES[country_code],),
     )

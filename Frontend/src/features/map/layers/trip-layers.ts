@@ -166,7 +166,7 @@ export const TRIP_SYMBOL_LAYERS: LayerSpecification[] = [
       'text-field': ['get', 'name'],
       'text-font': ['Noto Sans Bold'],
       'text-size': 15,
-      'text-variable-anchor': ['bottom', 'top', 'left', 'right'],
+      'text-variable-anchor': ['top', 'left', 'right', 'bottom'],
       'text-radial-offset': 0.9,
       'text-optional': true,
     },

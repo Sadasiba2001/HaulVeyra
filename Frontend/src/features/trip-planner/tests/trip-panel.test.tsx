@@ -11,8 +11,8 @@ describe('trip details form', () => {
   it.each([
     ['heavy', 'Use numbers only, for example 35,000.'],
     ['-1', 'Cargo weight cannot be negative.'],
-    ['100001', 'Cargo weight cannot be more than 100,000 lb.'],
-    [' ', 'Enter the cargo weight in pounds.'],
+    ['100001', 'Cargo weight cannot be more than 100,000 lb (45,359 kg).'],
+    [' ', 'Enter the cargo weight.'],
   ])('explains the invalid cargo weight "%s"', async (value, message) => {
     const input = screen.getByRole('textbox', { name: 'Cargo weight (lb)' })
     await userEvent.type(input, value)
@@ -33,5 +33,15 @@ describe('trip details form', () => {
 
     await userEvent.keyboard('{Enter}')
     expect(screen.getByRole('radio', { name: '50 mi' })).toBeChecked()
+  })
+
+  it('switches the units without changing the stored weight or sending a request', async () => {
+    await userEvent.type(screen.getByLabelText('Cargo weight (lb)'), '35000')
+    await userEvent.click(screen.getByRole('button', { name: 'Use kilometers and kilograms' }))
+    expect(screen.getByLabelText('Cargo weight (kg)')).toHaveValue('15,875.73')
+    expect(screen.getByRole('radio', { name: '40 km' })).toBeChecked()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use miles and pounds' }))
+    expect(screen.getByLabelText('Cargo weight (lb)')).toHaveValue('35,000')
   })
 })

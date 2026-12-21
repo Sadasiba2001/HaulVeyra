@@ -39,7 +39,7 @@ Backend/
 | App | Responsibility | Has endpoints |
 |---|---|---|
 | `health` | Report that the service is running | Yes |
-| `geocoding` | Search for US locations | Yes |
+| `geocoding` | Search for places and find the address of a point | Yes |
 | `routing` | Find distinct truck routes | Yes |
 | `checkpoints` | Place checkpoints on a route and work out arrival times | No |
 | `weather` | Load, cache and select hourly forecasts | No |
@@ -152,6 +152,8 @@ flowchart TD
 - **Credit text:** TomTom's current copyright text is read from its caption API and kept for a day.
 - **Fallback limits:** Valhalla refuses trips over about 930 straight-line miles and ignores traffic.
 
+**Countries.** `src/common/geography/countries.py` holds the area, time zones and routing notice of each supported country, and `SUPPORTED_COUNTRY_CODES` turns them on. Geocoding, validation and routing all read this one list. A trip must stay inside one country.
+
 Routing responses are never cached, because TomTom's terms restrict it.
 
 ## Weather and risk
@@ -212,9 +214,9 @@ The application has one screen: a trip panel, a map and a forecast bar. On a pho
 
 | Feature | Responsibility |
 |---|---|
-| `trip-planner` | Form, location search, validation and the planning request |
+| `trip-planner` | Form, choosing locations, validation and the planning request |
 | `routes` | Route comparison, recommendation and checkpoint details |
-| `map` | Map, route lines, markers, weather shading and controls |
+| `map` | Map, route lines, draggable markers, choosing a point, weather shading and controls |
 | `weather` | Timeline request, layers, legend and forecast slider |
 | `connection` | Backend status |
 
@@ -237,6 +239,8 @@ flowchart LR
 ```
 
 - **Server data** stays in TanStack Query. **Choices** stay in small Zustand stores, so moving the slider does not redraw the whole page.
+- **Locations** from search, coordinates, the map, a marker or the device all pass through `use-location-selection.ts`, which updates the form, country, time zone and validation together.
+- **Units** are converted only for display. Requests always use the backend's units.
 - The frontend never calculates risk, ranking or the recommendation.
 
 ### Weather shading

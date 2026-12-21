@@ -2,6 +2,8 @@ import { useFormContext } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { useRecoverFocus } from '@/hooks/use-recover-focus'
 import { useTripPlanning } from '../hooks/trip-planning-context'
+import { useIsTripOutdated } from '../hooks/use-is-trip-outdated'
+import { useLocationSelection } from '../hooks/use-location-selection'
 import type { TripFormValues } from '../schemas'
 import { AnalysisProgress } from './analysis-progress'
 import { AnalyzeRoutesButton } from './analyze-routes-button'
@@ -18,10 +20,13 @@ interface TripPlanningFormProps {
 export function TripPlanningForm({ onKeepResults }: TripPlanningFormProps) {
   const { reset } = useFormContext<TripFormValues>()
   const { analyze, cancel, error, isAnalyzing, retryAt } = useTripPlanning()
+  const { restoreCountry } = useLocationSelection()
+  const isOutdated = useIsTripOutdated()
   const formRef = useRecoverFocus<HTMLFormElement>(Boolean(onKeepResults))
 
   const discardChanges = () => {
     reset()
+    restoreCountry()
     onKeepResults?.()
   }
 
@@ -48,6 +53,11 @@ export function TripPlanningForm({ onKeepResults }: TripPlanningFormProps) {
         <AnalysisProgress onCancel={cancel} />
       ) : (
         <div className="grid gap-2">
+          {isOutdated && (
+            <p role="status" className="text-sm text-muted-foreground">
+              The map still shows the previous analysis. Analyze routes again to update it.
+            </p>
+          )}
           <AnalyzeRoutesButton key={retryAt} retryAt={retryAt} />
           {onKeepResults && (
             <Button type="button" variant="ghost" onClick={discardChanges}>

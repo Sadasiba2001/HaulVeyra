@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection, LineString, Point } from 'geojson'
 import type { LngLatBoundsLike } from 'maplibre-gl'
+import { formatAddress } from '@/lib/format'
 import type { TripAnalysis } from '@/features/routes/hooks/use-trip-analysis'
 import {
   formatRouteNumber,
@@ -98,8 +99,13 @@ function createLabels({ plan }: TripAnalysis) {
   })
 }
 
-function getPlaceName({ name, city, formatted_address: address }: LocationSuggestion): string {
-  return name ?? city ?? address
+function getPlaceName({
+  name,
+  city,
+  district,
+  formatted_address: address,
+}: LocationSuggestion): string {
+  return name ?? city ?? district ?? formatAddress(address)
 }
 
 function createEndpoint(kind: 'origin' | 'destination', location: LocationSuggestion) {

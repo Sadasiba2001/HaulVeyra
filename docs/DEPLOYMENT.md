@@ -81,6 +81,7 @@ These are backend settings.
 | `ALLOWED_HOSTS` | Your real host names |
 | `TOMTOM_APP_ID`, `TOMTOM_API_KEY` | Production credentials |
 | `GEOCODING_API_URL`, `GEOAPIFY_API_KEY` | As in development, with a production key |
+| `SUPPORTED_COUNTRY_CODES` | The countries you offer, such as `US,IN` |
 | `HTTPS_ONLY` | `True` |
 | `HSTS_SECONDS` | `0` at first; see below |
 | `TRUSTED_PROXY_COUNT` | The number of proxies you control |
@@ -102,6 +103,8 @@ With production-like settings this gives no errors, and two warnings about inclu
 
 - `HTTPS_ONLY=True` redirects HTTP requests and marks cookies as secure.
 - Turn on `HSTS_SECONDS` only after HTTPS works, starting with a small value. Browsers remember it, so mistakes are hard to undo.
+- "Use my location" works only over HTTPS. If you set a `Permissions-Policy` header, allow `geolocation=(self)`.
+- Coordinates are sent in the query string of `/geocoding/` requests. The backend does not log them, but most web servers do. Leave query strings out of their access logs.
 - If a proxy handles HTTPS, set `TRUSTED_PROXY_COUNT`. The backend then trusts `X-Forwarded-Proto` to detect HTTPS and `X-Forwarded-For` for client addresses.
 - The proxy must overwrite `X-Forwarded-Proto` from clients. The server must not be reachable without going through the proxy.
 - A wrong proxy count lets clients avoid rate limits, or makes all users share one limit.

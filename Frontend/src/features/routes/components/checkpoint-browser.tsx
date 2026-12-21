@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { RiskBadge } from '@/components/common/risk-badge'
 import { Button } from '@/components/ui/button'
-import { formatMiles, formatZonedTime } from '@/lib/format'
+import { useUnits } from '@/hooks/use-units'
+import { formatZonedTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import type { RankedRoute } from '@/types/trip-plan'
@@ -21,6 +22,7 @@ export function CheckpointBrowser({ route, timeZone }: CheckpointBrowserProps) {
   const [isListOpen, setIsListOpen] = useState(false)
   const selectedCheckpointId = useWorkspaceStore((state) => state.selectedCheckpointId)
   const selectCheckpoint = useWorkspaceStore((state) => state.selectCheckpoint)
+  const units = useUnits()
   const headingId = `${route.id}-checkpoints`
   const sections = route.risk_summary.hazardous_sections
 
@@ -50,10 +52,11 @@ export function CheckpointBrowser({ route, timeZone }: CheckpointBrowserProps) {
                 <span className="grid">
                   <span className="font-bold">
                     {section.hazards.map((hazard) => HAZARD_LABELS[hazard]).join(', ')} for{' '}
-                    {formatMiles(section.length_miles)}
+                    {units.format(section.length_miles, 'distance')}
                   </span>
                   <span className="text-muted-foreground">
-                    From mile {Math.round(section.start_mile)}, {formatTime(section.start_time)}
+                    From {units.format(section.start_mile, 'distance')},{' '}
+                    {formatTime(section.start_time)}
                   </span>
                 </span>
                 <RiskBadge level={section.risk_level} />
@@ -89,7 +92,7 @@ export function CheckpointBrowser({ route, timeZone }: CheckpointBrowserProps) {
               >
                 <span className="w-7 font-mono">{checkpoint.sequence}</span>
                 <span className="grid flex-1">
-                  <span>{formatMiles(checkpoint.distance_miles)}</span>
+                  <span>{units.format(checkpoint.distance_miles, 'distance')}</span>
                   <span className="text-muted-foreground">
                     {formatTime(checkpoint.arrival_time)}
                   </span>

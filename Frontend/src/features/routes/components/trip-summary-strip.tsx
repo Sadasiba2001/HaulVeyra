@@ -1,10 +1,5 @@
-import {
-  formatAddress,
-  formatDuration,
-  formatMiles,
-  formatPercent,
-  formatZonedTime,
-} from '@/lib/format'
+import { useUnits } from '@/hooks/use-units'
+import { formatAddress, formatDuration, formatPercent, formatZonedTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { useSelectedRoute, useTripAnalysis } from '../hooks/use-trip-analysis'
@@ -13,6 +8,7 @@ import { getArrivalTimeZone } from '../utils/route-display'
 export function TripSummaryStrip() {
   const analysis = useTripAnalysis()
   const route = useSelectedRoute()
+  const units = useUnits()
   const isEditingTrip = useWorkspaceStore((state) => state.isEditingTrip)
 
   if (!analysis || !route) return null
@@ -20,7 +16,7 @@ export function TripSummaryStrip() {
   const { origin, destination } = analysis
   const arrival = formatZonedTime(route.arrival_time, getArrivalTimeZone(origin, destination))
   const metrics = [
-    { label: 'Distance', value: formatMiles(route.distance_miles) },
+    { label: 'Distance', value: units.format(route.distance_miles, 'distance') },
     { label: 'Driving time', value: formatDuration(route.duration_seconds) },
     { label: `Arrival / ${arrival.zone}`, value: `${arrival.date}, ${arrival.time}` },
     {

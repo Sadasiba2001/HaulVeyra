@@ -39,6 +39,14 @@ class EnvironmentSettingsTests(SimpleTestCase):
                 secret = getattr(settings, variable.lower())
                 self.assertEqual(secret.get_secret_value(), VALID_ENVIRONMENT[variable])
 
+    def test_reads_supported_countries(self) -> None:
+        cases = (({}, ['US', 'IN']), ({'SUPPORTED_COUNTRY_CODES': ' in , IN'}, ['IN']))
+
+        for overrides, codes in cases:
+            with self.subTest(overrides=overrides):
+                countries = load_settings(**overrides).supported_countries
+                self.assertEqual([country.code for country in countries], codes)
+
     def test_rejects_blank_required_values(self) -> None:
         for variable in REQUIRED_VARIABLES:
             for blank_value in BLANK_VALUES:
@@ -70,6 +78,7 @@ class EnvironmentSettingsTests(SimpleTestCase):
             'TRUSTED_PROXY_COUNT': '-1',
             'HTTPS_ONLY': 'sometimes',
             'HSTS_SECONDS': '-1',
+            'SUPPORTED_COUNTRY_CODES': 'US,XX',
         }
 
         for variable, value in invalid_values.items():

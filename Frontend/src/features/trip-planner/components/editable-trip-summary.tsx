@@ -1,7 +1,8 @@
 import { Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { TripAnalysis } from '@/features/routes/hooks/use-trip-analysis'
-import { formatAddress, formatPounds, formatZonedTime } from '@/lib/format'
+import { useUnits } from '@/hooks/use-units'
+import { formatAddress, formatZonedTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 interface EditableTripSummaryProps {
@@ -12,6 +13,7 @@ interface EditableTripSummaryProps {
 export function EditableTripSummary({ analysis, onEdit }: EditableTripSummaryProps) {
   const { origin, destination, plan } = analysis
   const { departure_time, checkpoint_interval_miles: interval, truck } = plan.trip
+  const units = useUnits()
   const departure = formatZonedTime(departure_time, origin.timezone ?? 'UTC')
   const stops = [
     { label: 'Origin', markerClassName: 'rounded-full', location: origin },
@@ -41,9 +43,9 @@ export function EditableTripSummary({ analysis, onEdit }: EditableTripSummaryPro
       <div className="grid gap-0.5 text-sm text-muted-foreground">
         <p>
           {departure.date}, {departure.time} {departure.zone} /{' '}
-          {formatPounds(truck.cargo_weight_lb)}
+          {units.format(truck.cargo_weight_lb, 'weight')}
         </p>
-        <p>{interval} mi between checkpoints</p>
+        <p>{units.format(interval, 'distance')} between checkpoints</p>
       </div>
       <Button onClick={onEdit}>
         <Pencil />

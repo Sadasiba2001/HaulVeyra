@@ -1,0 +1,36 @@
+import { useId } from 'react'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { COUNTRIES, COUNTRY_CODES, type CountryCode } from '@/config/countries'
+import { usePreferencesStore } from '@/stores/preferences-store'
+import { useLocationSelection } from '../hooks/use-location-selection'
+
+export function CountrySelect() {
+  const country = usePreferencesStore((state) => state.country)
+  const { changeCountry } = useLocationSelection()
+  const triggerId = useId()
+
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <Label htmlFor={triggerId}>Country</Label>
+      <Select value={country} onValueChange={(code: CountryCode) => changeCountry(code)}>
+        <SelectTrigger id={triggerId} className="w-auto text-sm">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {COUNTRY_CODES.map((code) => (
+            <SelectItem key={code} value={code}>
+              {COUNTRIES[code].name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
+}

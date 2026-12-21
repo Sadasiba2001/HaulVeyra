@@ -2,17 +2,22 @@ from collections.abc import Iterable
 from itertools import groupby
 
 from src.apps.routing.entities import Route
+from src.common.geography.countries import Country
 from src.common.geography.polyline import Coordinate
 
-SUPPORTED_COUNTRY_CODES = frozenset({'USA'})
 DUPLICATE_OVERLAP_RATIO = 0.8
 GRID_DECIMAL_PLACES = 2
 BACKTRACKING_RATIO = 0.05
 MINIMUM_CELLS_BEFORE_RETURN = 20
 
 
-def is_domestic(route: Route) -> bool:
-    return route.country_codes <= SUPPORTED_COUNTRY_CODES
+def select_domestic_routes(
+    routes: Iterable[Route], countries: Iterable[Country]
+) -> tuple[Route, ...]:
+    country_codes = [{country.alpha3_code} for country in countries]
+    return tuple(
+        route for route in routes if any(route.country_codes <= codes for codes in country_codes)
+    )
 
 
 def remove_duplicate_routes(routes: Iterable[Route]) -> tuple[Route, ...]:

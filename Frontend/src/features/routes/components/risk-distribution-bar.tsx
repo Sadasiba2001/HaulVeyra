@@ -1,10 +1,11 @@
 import { RiskSymbol } from '@/components/common/risk-symbols'
 import { RISK_DEFINITIONS, RISK_LEVELS } from '@/config/risk'
-import { formatMiles } from '@/lib/format'
+import { useUnits } from '@/hooks/use-units'
 import { cn } from '@/lib/utils'
 import type { RiskExposure } from '@/types/trip-plan'
 
 export function RiskDistributionBar({ distribution }: { distribution: RiskExposure[] }) {
+  const units = useUnits()
   const segments = RISK_LEVELS.flatMap((level) => {
     const miles = distribution.find(({ risk_level }) => risk_level === level)?.miles ?? 0
     return miles > 0 ? [{ ...RISK_DEFINITIONS[level], miles }] : []
@@ -34,7 +35,7 @@ export function RiskDistributionBar({ distribution }: { distribution: RiskExposu
         {segments.map(({ id, label, colorClassName, miles }) => (
           <li key={id} className="flex items-center gap-1.5">
             <RiskSymbol level={id} className={cn('size-3', colorClassName)} />
-            {label} {formatMiles(miles)}
+            {label} {units.format(miles, 'distance')}
           </li>
         ))}
       </ul>

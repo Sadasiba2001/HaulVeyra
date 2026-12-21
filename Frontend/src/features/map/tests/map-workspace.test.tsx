@@ -42,6 +42,7 @@ describe('map workspace', () => {
     const { map } = await renderMap()
     const dataUpdates = map.source.setData.mock.calls.length
     const fits = map.fitBounds.mock.calls.length
+    const moves = map.easeTo.mock.calls.length
 
     await userEvent.click(getCard('02'))
     await userEvent.click(screen.getByRole('radio', { name: 'Wind' }))
@@ -54,7 +55,7 @@ describe('map workspace', () => {
     expect(map.addLayer).toHaveBeenCalledTimes(1)
     expect(map.source.setData).toHaveBeenCalledTimes(dataUpdates)
     expect(map.fitBounds).toHaveBeenCalledTimes(fits)
-    expect(map.easeTo).not.toHaveBeenCalled()
+    expect(map.easeTo).toHaveBeenCalledTimes(moves)
   })
 
   it('keeps cards and map in sync without another request', async () => {

@@ -1,6 +1,6 @@
 # HaulVeyra
 
-HaulVeyra is a trip planning service for truck drivers in the United States. It compares truck routes using the weather expected along each one, so a driver can see where wind, rain or snow is likely to be a problem before leaving.
+HaulVeyra is a trip planning service for truck drivers in the United States and India. It compares truck routes using the weather expected along each one, so a driver can see where wind, rain or snow is likely to be a problem before leaving.
 
 The weather at the start of a long trip says little about the weather 500 miles away. HaulVeyra places checkpoints along each route, estimates when the truck will reach them, and uses the forecast for that place and time. A checkpoint reached at 6 PM is judged by the 6 PM forecast, not by the forecast at departure.
 
@@ -10,7 +10,8 @@ It has a Django API and a React web application. Both work locally; the project 
 
 ## Features
 
-- **Location search:** autocomplete for US cities and addresses.
+- **Location search:** cities, addresses, airports, industrial areas and postcodes in the United States and India.
+- **Other ways to choose a place:** click the map, drag a marker, use your location, or type coordinates such as `20.2961, 85.8245`.
 - **Truck routes:** up to three different routes, based on the truck's size, weight and axles.
 - **Checkpoints:** points every 10, 25 or 50 miles, each with an estimated arrival time.
 - **Weather at arrival:** wind, gusts, rain and snowfall for each checkpoint.
@@ -20,6 +21,7 @@ It has a Django API and a React web application. Both work locally; the project 
 - **Map:** all routes, checkpoints and risk levels, with details for each checkpoint.
 - **Weather heatmap:** risk, wind, gusts, rain or snowfall shown along the routes only.
 - **48-hour forecast:** a slider with playback. It loads once, so moving it sends no requests.
+- **Units:** miles, pounds and mph, or kilometers, kilograms and km/h.
 - **Layouts and themes:** desktop, tablet and phone, in dark and light.
 - **Request limits:** protect the service and the provider quotas.
 
@@ -67,8 +69,8 @@ HaulVeyra/
 │   ├── src/
 │   │   ├── features/        trip-planner, routes, map, weather, connection
 │   │   ├── components/      Shared interface components and layout
-│   │   ├── config/          Environment, risk levels and breakpoints
-│   │   ├── lib/             API client and formatting
+│   │   ├── config/          Environment, countries and risk levels
+│   │   ├── lib/             API client, units and formatting
 │   │   ├── stores/          Interface state
 │   │   └── styles/          Design tokens
 │   ├── .env.example
@@ -117,7 +119,8 @@ Open `http://localhost:5174`. If the backend uses another port, change `BACKEND_
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/v1/health/` | Check that the service is running |
-| GET | `/api/v1/geocoding/autocomplete/` | Search for US locations |
+| GET | `/api/v1/geocoding/autocomplete/` | Search for places in the supported countries |
+| GET | `/api/v1/geocoding/reverse/` | Find the address of a point |
 | POST | `/api/v1/routing/routes/` | Get truck routes without weather |
 | POST | `/api/v1/trips/plan/` | Compare routes by weather risk and get a recommendation |
 | POST | `/api/v1/weather/timeline/` | Get the 48-hour forecast along a planned trip |
@@ -139,6 +142,8 @@ Open `http://localhost:5174`. If the backend uses another port, change `BACKEND_
 
 - **Safety:** a recommendation compares forecasts. It does not guarantee safe travel. Drivers must still check current conditions, road closures and official warnings.
 - **Routes:** some trips have fewer than three sensible truck routes. Truck size and weight guide the route, but this is not a legal clearance check.
+- **Countries:** both ends of a trip must be in the same country. Trips across a border are not supported.
+- **Trucks in India:** map data for height, width and weight limits is incomplete, and city entry times for trucks are not included. The application says so with each trip.
 - **Arrival times:** driver rest breaks are not included, so arrival times on long trips will be too early.
 - **Forecasts:** they reach about 15 days ahead, change over time, and are checked only at the checkpoints.
 - **Weather quota:** a cross-country trip with 10-mile checkpoints can use up the free allowance and return a partial result. Trying again after a minute usually completes it.

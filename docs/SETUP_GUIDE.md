@@ -188,7 +188,8 @@ Formats: *boolean* is `True` or `False`; *rate* is a number and a period, such a
 
 | Variable | Purpose | Required | Default | Format |
 |---|---|---|---|---|
-| `GEOCODING_API_URL` | Geoapify address; the last part is replaced with `autocomplete` | Yes | - | URL, as in `.env.example` |
+| `SUPPORTED_COUNTRY_CODES` | Countries for search and trips, separated by commas | No | `US,IN` | Codes listed in `countries.py` |
+| `GEOCODING_API_URL` | Geoapify address; the last part is replaced with `autocomplete`, `search` or `reverse` | Yes | - | URL, as in `.env.example` |
 | `GEOAPIFY_API_KEY` | Geoapify key | Yes | - | Text |
 | `PHOTON_API_URL` | Photon address | No | Public server | URL |
 | `GEOCODING_FALLBACK_ENABLED` | Use Photon when Geoapify is unavailable | No | `True` | Boolean |
@@ -258,6 +259,7 @@ The three quotas match the limits of Open-Meteo's free API. Do not raise them wi
 | PowerShell will not run `Activate.ps1` | Run `Set-ExecutionPolicy -Scope Process RemoteSigned`, then try again |
 | The health check returns something other than HaulVeyra | Another program is using the port. Start the server on another one, for example `python manage.py runserver 8002` |
 | The page shows that the backend is not connected | Start the backend, and check that `BACKEND_PROXY_TARGET` has the same port. Restart `npm run dev` after changing it |
+| "Use my location" does not work | Allow location access for the page in the browser. Browsers allow it only over HTTPS or on `localhost` |
 | The background map is missing | The browser cannot reach `tiles.openfreemap.org`. Routes and weather still work |
 | The page says the map cannot be shown | The browser has no WebGL 2. Turn on hardware acceleration, or use another browser |
 | `external_service_error` (502) on every search or trip | A provider rejected the request. Check your API keys |

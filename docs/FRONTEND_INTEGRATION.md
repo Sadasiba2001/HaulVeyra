@@ -53,11 +53,19 @@ Show or log `X-Request-ID` with unexpected errors. It identifies the request in 
 ### Origin and destination
 
 1. Wait until the user has typed 3 characters and paused for about 300 ms.
-2. Call `GET /geocoding/autocomplete/?query=...`. Cancel the previous request, so that old results do not replace new ones.
-3. Show `formatted_address`.
+2. Call `GET /geocoding/autocomplete/?query=...&country=...`, with `near_latitude` and `near_longitude` if the other end is known. Cancel the previous request, so that old results do not replace new ones.
+3. Show `name`, then the district, state and country, so that places with the same name can be told apart. `type` can choose an icon.
 4. When the user picks a result, store the whole location. Clear it if they edit the text.
 
-The limit is 60 requests a minute. Only selected locations can be submitted, because the trip request needs coordinates. `name`, `city`, `state`, `country` and `timezone` can be `null`.
+The limit is 60 requests a minute. It is shared by search and address lookup. Only selected locations can be submitted, because the trip request needs coordinates. Most text fields can be `null`.
+
+**Points on the map, dragged markers, typed coordinates and the device position** use `GET /geocoding/reverse/`:
+
+- Call it once, after the click or drag has ended.
+- Keep the coordinates in `location`. They are the chosen point. `nearest_address` only shows how far away the address is.
+- On 400 `location_outside_supported_area`, keep the previous location and explain why.
+- Do not send typed coordinates to the search.
+- Both ends must be in the same country. The backend rejects other trips.
 
 ### Departure time
 
@@ -73,13 +81,13 @@ A browser date and time field has no time zone. Treat the value as local time **
 
 - Do not use `new Date(value)` for this. It uses the time zone of the browser.
 - Use a library that supports named time zones, so that daylight saving time is handled.
-- If `timezone` is `null`, use the browser's time zone and show which one is used.
+- If `timezone` is `null`, ask the user to choose one from the country of the origin.
 
 Responses are in UTC. Convert them for display and always show the time zone, because a trip can cross several.
 
 ### Cargo weight and interval
 
-- `cargo_weight_lb` is the cargo only, from 0 to 100,000. Label it clearly, because the wind rules depend on it.
+- `cargo_weight_lb` is the cargo only, from 0 to 100,000. Label it clearly, because the wind rules depend on it. Convert kilograms to pounds before sending.
 - `checkpoint_interval_miles` is 10, 25 or 50. The default is 25.
 - Truck size, weight and axles are optional. If the form leaves them out, the backend uses its defaults and returns them in `trip.truck`.
 
@@ -209,7 +217,7 @@ Every point on the slider shows the same moment. It is not the weather when the 
 | State | Contents | Notes |
 |---|---|---|
 | Trip input | Form values | Keep them after an error |
-| Selected locations | Origin and destination from autocomplete | Cleared when the text is edited |
+| Selected locations | Origin and destination, from any way of choosing them | Cleared when the text is edited |
 | Trip plan | The last trip response | Replaced as a whole |
 | Selected route | A route ID | Starts as `recommendation.route_id`, or the first route if `null` |
 | Selected checkpoint | A checkpoint ID | Cleared with a new plan |
@@ -220,7 +228,7 @@ Every point on the slider shows the same moment. It is not the weather when the 
 
 Do not store the available routes, recommended route or checkpoints separately. Read them from the trip plan, so they cannot get out of step.
 
-When the form changes after planning, mark the shown result as out of date.
+When the form or a marker changes after planning, mark the shown result as out of date. Do not plan again until the user asks.
 
 ## Special cases
 
@@ -229,6 +237,7 @@ When the form changes after planning, mark the shown result as out of date.
 | Fewer than three routes | `routes.length < requested_route_count` | Show the routes and `warnings`; do not repeat routes |
 | No route | 404 `route_not_found` | Ask for other locations |
 | Location not near a road | 400 `location_not_routable` | Ask for a nearby address |
+| Trip outside one country | 400 `outside_supported_area` | Ask for places connected inside one country |
 | No recommendation | `outcome: "insufficient_weather_data"` | Show the routes and explanation; highlight none |
 | Do not travel | `outcome: "do_not_travel"` | Show a clear warning; suggest another departure time |
 | One No Travel route | `eligibility: "no_travel"` | Show it as not recommended |
@@ -257,6 +266,9 @@ When the form changes after planning, mark the shown result as out of date.
 | Route lines and map data | `features/map/utils/` |
 | Weather shading | `features/map/layers/` |
 | Reading one hour of the timeline | `features/weather/utils/` |
+| Countries | `config/countries.ts` |
+| Unit conversions | `lib/units.ts` |
+| Choosing and applying a location | `features/trip-planner/hooks/use-location-selection.ts` |
 | Selected route, checkpoint and hour | `stores/` |
 
 ## TypeScript types
@@ -305,18 +317,35 @@ export interface ForecastFreshness {
 
 // GET /geocoding/autocomplete/
 
+export type LocationType =
+  | 'address' | 'airport' | 'area' | 'city' | 'district' | 'industrial'
+  | 'place' | 'postcode' | 'state' | 'station' | 'street';
+
 export interface Location extends Coordinates {
   name: string | null;
   formatted_address: string;
   city: string | null;
+  district: string | null;
   state: string | null;
+  postcode: string | null;
   country: string | null;
+  country_code: string | null;
   timezone: string | null;
+  type: LocationType;
 }
 
 export interface LocationSearchResult {
   provider: 'geoapify' | 'photon';
   locations: Location[];
+  attributions: Attribution[];
+}
+
+// GET /geocoding/reverse/
+
+export interface ReverseGeocodingResult {
+  provider: 'geoapify' | 'photon';
+  location: Location;
+  nearest_address: (Coordinates & { distance_meters: number }) | null;
   attributions: Attribution[];
 }
 

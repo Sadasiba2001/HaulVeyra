@@ -1,6 +1,7 @@
 import { RiskBadge } from '@/components/common/risk-badge'
 import { Badge } from '@/components/ui/badge'
-import { formatDuration, formatMiles } from '@/lib/format'
+import { useUnits } from '@/hooks/use-units'
+import { formatDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { ExclusionReason, RankedRoute } from '@/types/trip-plan'
 import { formatRouteNumber, humanizeRouteIds, type RouteStanding } from '../utils/route-display'
@@ -35,6 +36,7 @@ export function RouteCard({
 }: RouteCardProps) {
   const { risk_summary: summary } = route
   const number = formatRouteNumber(route.id)
+  const units = useUnits()
 
   return (
     <li
@@ -63,12 +65,12 @@ export function RouteCard({
         <span className="font-heading text-xl font-bold">
           {formatDuration(route.duration_seconds)}
         </span>
-        <span>{formatMiles(route.distance_miles)}</span>
+        <span>{units.format(route.distance_miles, 'distance')}</span>
       </p>
       {isSelected && <RouteMetrics route={route} arrivalTimeZone={arrivalTimeZone} />}
       <RiskDistributionBar distribution={summary.risk_distribution} />
       <div className="grid gap-1 text-[0.8125rem] text-muted-foreground empty:hidden">
-        {isReasonShown && <p>{humanizeRouteIds(route.recommendation_reason)}</p>}
+        {isReasonShown && <p>{units.localize(humanizeRouteIds(route.recommendation_reason))}</p>}
         {summary.exclusion_reasons.map((reason) => (
           <p key={reason.code}>{describeExclusion(reason)}</p>
         ))}

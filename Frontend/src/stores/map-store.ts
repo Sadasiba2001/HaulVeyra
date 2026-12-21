@@ -1,9 +1,13 @@
 import { create } from 'zustand'
+import type { MapBounds } from '@/config/countries'
+import type { Coordinates } from '@/types/api'
 import type { WeatherLayerId } from '@/types/weather'
 
 export const LAST_FORECAST_HOUR = 48
 
 export type ForecastMode = 'arrival' | 'forecast'
+
+export type CameraTarget = { bounds: MapBounds } | { center: Coordinates; zoom: number }
 
 interface MapOptions {
   isWeatherVisible: boolean
@@ -20,12 +24,14 @@ interface MapState extends MapOptions {
   forecastHour: number
   isPlaying: boolean
   isExpanded: boolean
+  cameraTarget: CameraTarget | null
   setWeatherLayer: (layer: WeatherLayerId) => void
   setForecastMode: (mode: ForecastMode) => void
   setForecastHour: (hour: number) => void
   setPlaying: (isPlaying: boolean) => void
   setExpanded: (isExpanded: boolean) => void
   toggleOption: (option: MapOption) => void
+  moveCamera: (target: CameraTarget) => void
   resetForecast: () => void
 }
 
@@ -43,11 +49,13 @@ export const useMapStore = create<MapState>()((set) => ({
   areCheckpointsVisible: true,
   areAlternativesVisible: true,
   isExpanded: false,
+  cameraTarget: null,
   setWeatherLayer: (weatherLayer) => set({ weatherLayer, isWeatherVisible: true }),
   setForecastMode: (forecastMode) => set({ forecastMode, isPlaying: false }),
   setForecastHour: (hour) => set({ forecastHour: clampHour(hour) }),
   setPlaying: (isPlaying) => set({ isPlaying }),
   setExpanded: (isExpanded) => set({ isExpanded }),
   toggleOption: (option) => set((state) => ({ [option]: !state[option] })),
+  moveCamera: (cameraTarget) => set({ cameraTarget }),
   resetForecast: () => set(INITIAL_FORECAST),
 }))

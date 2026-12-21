@@ -44,10 +44,12 @@ describe('trip planning', () => {
     const app = renderApp()
     await analyzeRoutes()
 
-    expect(await screen.findByText('Choose an origin from the suggestions.')).toBeVisible()
-    expect(screen.getByText('Choose a destination from the suggestions.')).toBeVisible()
+    expect(
+      await screen.findByText('Choose an origin from the suggestions or the map.'),
+    ).toBeVisible()
+    expect(screen.getByText('Choose a destination from the suggestions or the map.')).toBeVisible()
     expect(screen.getByText('Choose a departure date.')).toBeVisible()
-    expect(screen.getByText('Enter the cargo weight in pounds.')).toBeVisible()
+    expect(screen.getByText('Enter the cargo weight.')).toBeVisible()
     expect(app.getPlanRequests()).toHaveLength(0)
   })
 
@@ -140,5 +142,26 @@ describe('trip planning', () => {
 
     await analyzeRoutes()
     await waitFor(() => expect(app.getPlanRequests()).toHaveLength(2))
+  })
+
+  it('sends metric input in the units of the backend', async () => {
+    const app = renderApp()
+    await userEvent.click(screen.getByRole('button', { name: 'Use kilometers and kilograms' }))
+    await chooseLocation('Origin', 'chic', /Chicago/)
+    await chooseLocation('Destination', 'denv', /Denver/)
+    await chooseDepartureDate('Tue, Dec 22')
+    await chooseDepartureTime('08:00')
+    await userEvent.type(screen.getByLabelText('Cargo weight (kg)'), '16,000')
+    await analyzeRoutes()
+
+    expect(await screen.findByRole('heading', { name: 'Compare routes' })).toBeVisible()
+    const [request] = app.getPlanRequests() as { cargo_weight_lb: number }[]
+    expect(request).toMatchObject({ checkpoint_interval_miles: 25 })
+    expect(request?.cargo_weight_lb).toBeCloseTo(35_273.96, 2)
+    const requestCount = app.getAllCalls().length
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use miles and pounds' }))
+    expect(screen.getByText(/35,000 lb/)).toBeVisible()
+    expect(app.getAllCalls()).toHaveLength(requestCount)
   })
 })

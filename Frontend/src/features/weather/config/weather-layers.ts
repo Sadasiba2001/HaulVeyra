@@ -1,8 +1,9 @@
 import { CloudRain, ShieldAlert, Snowflake, Tornado, Wind, type LucideIcon } from 'lucide-react'
+import type { Quantity } from '@/lib/units'
 import type { WeatherLayerId, WeatherMeasurement } from '@/types/weather'
 
 export interface WeatherScale {
-  unit: string
+  quantity: Quantity
   ticks: readonly number[]
   colorTokens: readonly [weak: string, medium: string, strong: string]
 }
@@ -21,15 +22,15 @@ const WIND_COLORS = [
 ] as const
 
 export const WEATHER_SCALES: Record<WeatherMeasurement, WeatherScale> = {
-  wind_speed_mph: { unit: 'mph', ticks: [0, 10, 20, 30, 40, 55], colorTokens: WIND_COLORS },
-  wind_gust_mph: { unit: 'mph', ticks: [0, 15, 30, 45, 60, 75], colorTokens: WIND_COLORS },
+  wind_speed_mph: { quantity: 'speed', ticks: [0, 10, 20, 30, 40, 55], colorTokens: WIND_COLORS },
+  wind_gust_mph: { quantity: 'speed', ticks: [0, 15, 30, 45, 60, 75], colorTokens: WIND_COLORS },
   rain_in_per_hour: {
-    unit: 'in/hr',
+    quantity: 'rain',
     ticks: [0, 0.05, 0.1, 0.25, 0.5, 1],
     colorTokens: ['--weather-rain-weak', '--weather-rain-medium', '--weather-rain-strong'],
   },
   snowfall_in_per_hour: {
-    unit: 'in/hr',
+    quantity: 'snow',
     ticks: [0, 0.25, 0.5, 1, 2, 3],
     colorTokens: ['--weather-snow-weak', '--weather-snow-medium', '--weather-snow-strong'],
   },

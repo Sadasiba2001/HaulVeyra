@@ -104,7 +104,7 @@ class TomTomProviderTests(SimpleTestCase):
                 'departAt': '2026-01-31T14:00:00Z',
                 'traffic': 'true',
                 'avoid': 'borderCrossings',
-                'sectionType': 'country',
+                'sectionType': ['country', 'travelMode'],
                 'routeRepresentation': 'encodedPolyline',
                 'extendedRouteRepresentation': ['travelTime', 'distance'],
                 'travelMode': 'truck',
@@ -151,6 +151,18 @@ class TomTomProviderTests(SimpleTestCase):
             route.timing_points, (RouteTimingPoint(0, 0, 0), RouteTimingPoint(2, 1000, 60))
         )
         self.assertEqual(route.country_codes, {'USA'})
+        self.assertFalse(route.has_unclassified_roads)
+
+    def test_reports_roads_that_are_not_classified_for_trucks(self) -> None:
+        payload = deepcopy(TOMTOM_PAYLOAD)
+        payload['routes'][0]['sections'].append(
+            {'sectionType': 'TRAVEL_MODE', 'travelMode': 'other'}
+        )
+        self.http_client.get_json.return_value = payload
+
+        (route,) = self.provider.find_routes(create_route_request(), 3).routes
+
+        self.assertTrue(route.has_unclassified_roads)
 
     def test_translates_rejected_requests(self) -> None:
         cases = (

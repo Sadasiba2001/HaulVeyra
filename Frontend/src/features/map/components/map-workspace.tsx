@@ -7,6 +7,7 @@ import { LoadingState } from '@/components/common/loading-state'
 import { CheckpointPanel } from '@/features/routes/components/checkpoint-panel'
 import { useTripAnalysis } from '@/features/routes/hooks/use-trip-analysis'
 import { ForecastPanel } from '@/features/weather/components/forecast-panel'
+import { useLocationPickerStore } from '@/stores/location-picker-store'
 import { MAP_ATTRIBUTIONS } from '../config/map-config'
 
 const MapCanvas = lazy(() =>
@@ -16,7 +17,8 @@ const MapCanvas = lazy(() =>
 const NO_TRIP = {
   icon: Route,
   title: 'No trip planned yet',
-  description: 'Enter your trip to compare truck routes by weather risk and travel time.',
+  description:
+    'Enter your trip, or click the map to set the origin and destination. Then compare truck routes by weather risk and travel time.',
 }
 
 const MAP_FAILED = {
@@ -27,6 +29,9 @@ const MAP_FAILED = {
 
 export function MapWorkspace() {
   const hasAnalysis = useTripAnalysis() !== undefined
+  const isPickerOpen = useLocationPickerStore(({ pickingEnd, point }) =>
+    Boolean(pickingEnd ?? point),
+  )
 
   return (
     <section aria-label="Route map" className="flex min-h-0 min-w-0 flex-1 flex-col bg-card">
@@ -48,7 +53,7 @@ export function MapWorkspace() {
             <MapCanvas />
           </Suspense>
         </ErrorBoundary>
-        {!hasAnalysis && (
+        {!hasAnalysis && !isPickerOpen && (
           <div className="pointer-events-none absolute inset-x-0 bottom-9 hidden justify-center px-4 [@container(min-height:12rem)]:flex">
             <div className="rounded-xl border bg-background px-5 py-4">
               <EmptyState {...NO_TRIP} />

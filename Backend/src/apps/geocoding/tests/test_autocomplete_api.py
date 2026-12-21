@@ -40,9 +40,13 @@ class AutocompleteApiTests(ApiTestCase):
                         'latitude': 41.8755616,
                         'longitude': -87.6244212,
                         'city': 'Chicago',
+                        'district': None,
                         'state': 'Illinois',
+                        'postcode': None,
                         'country': 'United States',
+                        'country_code': 'US',
                         'timezone': None,
+                        'type': 'city',
                     }
                 ],
                 'attributions': [
@@ -53,7 +57,27 @@ class AutocompleteApiTests(ApiTestCase):
                 ],
             },
         )
-        self.service.autocomplete.assert_called_once_with(query='Chicago', limit=5)
+        self.service.autocomplete.assert_called_once_with(
+            query='Chicago', limit=5, country=None, near=None
+        )
+
+    def test_accepts_a_country_and_a_nearby_point(self) -> None:
+        self.service.autocomplete.return_value = create_search_result()
+
+        response = self.client.get(
+            URL,
+            {
+                'query': 'Puri',
+                'country': 'in',
+                'near_latitude': 20.2961,
+                'near_longitude': 85.8245,
+            },
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.service.autocomplete.assert_called_once_with(
+            query='Puri', limit=5, country='IN', near=(20.2961, 85.8245)
+        )
 
     def test_returns_empty_list_when_nothing_matches(self) -> None:
         self.service.autocomplete.return_value = create_search_result()
@@ -73,6 +97,10 @@ class AutocompleteApiTests(ApiTestCase):
             ({'query': 'Chicago', 'limit': 0}, 'limit'),
             ({'query': 'Chicago', 'limit': 11}, 'limit'),
             ({'query': 'Chicago', 'limit': 'many'}, 'limit'),
+            ({'query': 'Toronto', 'country': 'CA'}, 'country'),
+            ({'query': 'Puri', 'near_latitude': 20}, 'near_longitude'),
+            ({'query': 'Puri', 'near_longitude': 85}, 'near_latitude'),
+            ({'query': 'Puri', 'near_latitude': 91, 'near_longitude': 85}, 'near_latitude'),
         )
 
         for parameters, invalid_field in cases:

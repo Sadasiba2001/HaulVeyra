@@ -22,6 +22,7 @@ def get_geocoding_service() -> GeocodingService:
             if environment.geocoding_fallback_enabled
             else None
         ),
+        countries=environment.supported_countries,
     )
 
 
@@ -33,6 +34,8 @@ def create_geoapify_provider(environment: EnvironmentSettings) -> GeoapifyProvid
             rate_limiter=RateLimiter(GEOAPIFY_REQUESTS_PER_SECOND, MAX_RATE_LIMIT_WAIT_SECONDS),
         ),
         autocomplete_url=urljoin(str(environment.geocoding_api_url), 'autocomplete'),
+        search_url=urljoin(str(environment.geocoding_api_url), 'search'),
+        reverse_url=urljoin(str(environment.geocoding_api_url), 'reverse'),
         api_key=environment.geoapify_api_key.get_secret_value(),
     )
 
@@ -45,4 +48,5 @@ def create_photon_provider(environment: EnvironmentSettings) -> PhotonProvider:
             rate_limiter=RateLimiter(PHOTON_REQUESTS_PER_SECOND, MAX_RATE_LIMIT_WAIT_SECONDS),
         ),
         search_url=str(environment.photon_api_url),
+        reverse_url=urljoin(str(environment.photon_api_url), '/reverse'),
     )

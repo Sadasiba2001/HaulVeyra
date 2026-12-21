@@ -4,17 +4,13 @@ import { Metric } from '@/components/common/metric'
 import { RiskBadge } from '@/components/common/risk-badge'
 import { useForecastTime } from '@/features/weather/hooks/use-forecast-time'
 import { useWeatherReader } from '@/features/weather/hooks/use-weather-reader'
-import { formatMiles, formatZonedTime } from '@/lib/format'
+import { useUnits } from '@/hooks/use-units'
+import { formatZonedTime } from '@/lib/format'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import type { Checkpoint, RankedRoute } from '@/types/trip-plan'
 import type { WeatherReading } from '@/types/weather'
 import type { TripAnalysis } from '../hooks/use-trip-analysis'
-import {
-  formatMeasurement,
-  HAZARD_LABELS,
-  ISSUE_MESSAGES,
-  MEASUREMENTS,
-} from '../utils/weather-display'
+import { HAZARD_LABELS, ISSUE_MESSAGES, MEASUREMENTS } from '../utils/weather-display'
 
 interface CheckpointDetailsProps {
   analysis: TripAnalysis
@@ -24,13 +20,18 @@ interface CheckpointDetailsProps {
 }
 
 function MeasurementList({ values }: { values: Omit<WeatherReading, 'risk_level'> }) {
+  const units = useUnits()
+
   return (
     <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-      {MEASUREMENTS.map(({ id, label, unit }) => (
-        <Metric key={id} label={label}>
-          {formatMeasurement(values[id], unit)}
-        </Metric>
-      ))}
+      {MEASUREMENTS.map(({ id, label, quantity }) => {
+        const value = values[id]
+        return (
+          <Metric key={id} label={label}>
+            {value === null ? 'Unavailable' : units.format(value, quantity)}
+          </Metric>
+        )
+      })}
     </dl>
   )
 }
@@ -46,6 +47,7 @@ function listArrivalTimes({ origin, destination }: TripAnalysis, arrivalTime: st
 
 export function CheckpointDetails({ analysis, route, checkpoint, index }: CheckpointDetailsProps) {
   const selectCheckpoint = useWorkspaceStore((state) => state.selectCheckpoint)
+  const units = useUnits()
   const forecastTime = useForecastTime()
   const reading = useWeatherReader()(checkpoint)
   const { risk, weather } = checkpoint
@@ -55,7 +57,7 @@ export function CheckpointDetails({ analysis, route, checkpoint, index }: Checkp
   return (
     <div className="grid gap-4">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
-        <Metric label="From origin">{formatMiles(checkpoint.distance_miles)}</Metric>
+        <Metric label="From origin">{units.format(checkpoint.distance_miles, 'distance')}</Metric>
         <Metric label="Estimated arrival">
           {listArrivalTimes(analysis, checkpoint.arrival_time).map((time) => (
             <span
@@ -101,7 +103,7 @@ export function CheckpointDetails({ analysis, route, checkpoint, index }: Checkp
         </ul>
         <div className="grid gap-1 text-[0.8125rem] text-muted-foreground">
           {risk.reasons.map((reason) => (
-            <p key={reason}>{reason}</p>
+            <p key={reason}>{units.localize(reason)}</p>
           ))}
           {weather.issue && <p>{ISSUE_MESSAGES[weather.issue]}</p>}
         </div>

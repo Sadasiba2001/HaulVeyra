@@ -1,4 +1,5 @@
 import { RiskLegend } from '@/components/common/risk-legend'
+import { useUnits } from '@/hooks/use-units'
 import { cn } from '@/lib/utils'
 import { useMapStore } from '@/stores/map-store'
 import type { WeatherMeasurement } from '@/types/weather'
@@ -6,7 +7,9 @@ import { WEATHER_LAYERS, WEATHER_SCALES } from '../config/weather-layers'
 import { useForecastTime } from '../hooks/use-forecast-time'
 
 function MeasurementScale({ measurement }: { measurement: WeatherMeasurement }) {
-  const { ticks, unit, colorTokens } = WEATHER_SCALES[measurement]
+  const { ticks, quantity, colorTokens } = WEATHER_SCALES[measurement]
+  const units = useUnits()
+  const unit = units.getSymbol(quantity)
   const colors = colorTokens.map((token) => `var(${token})`).join(', ')
 
   return (
@@ -22,7 +25,10 @@ function MeasurementScale({ measurement }: { measurement: WeatherMeasurement }) 
           className="mt-1 flex justify-between font-mono text-xs text-muted-foreground"
         >
           {ticks.map((tick, index) => (
-            <li key={tick}>{index === ticks.length - 1 ? `${tick}+` : tick}</li>
+            <li key={tick}>
+              {units.formatTick(tick, quantity)}
+              {index === ticks.length - 1 && '+'}
+            </li>
           ))}
         </ul>
       </div>

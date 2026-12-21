@@ -15,11 +15,14 @@ from src.apps.routing.tests.factories import (
     create_route_request,
 )
 from src.common.exceptions import ExternalServiceUnavailableError
+from src.common.geography.countries import COUNTRIES
 from src.common.tests.api_test_case import ApiTestCase
 
 URL = '/api/v1/routing/routes/'
 CHICAGO = {'latitude': 41.8781, 'longitude': -87.6298}
 DENVER = {'latitude': 39.7392, 'longitude': -104.9903}
+BHUBANESWAR = {'latitude': 20.2961, 'longitude': 85.8245}
+PURI = {'latitude': 19.8076, 'longitude': 85.8253}
 
 
 def create_payload(**overrides: Any) -> dict[str, Any]:
@@ -107,6 +110,8 @@ class RoutesApiTests(ApiTestCase):
             ('origin', {'origin': {'latitude': 51.5, 'longitude': -0.12}}),
             ('destination', {'destination': {'latitude': 39.7}}),
             ('destination', {'destination': CHICAGO}),
+            ('destination', {'destination': BHUBANESWAR}),
+            ('destination', {'origin': BHUBANESWAR, 'destination': CHICAGO}),
             ('departure_time', {'departure_time': 'tomorrow'}),
             ('departure_time', {'departure_time': '2026-01-31T08:00:00'}),
             ('departure_time', {'departure_time': (now - timedelta(hours=1)).isoformat()}),
@@ -126,11 +131,35 @@ class RoutesApiTests(ApiTestCase):
                 self.assertEqual(list(response.json()['errors']), [invalid_field])
         self.service.plan_routes.assert_not_called()
 
+    def test_accepts_a_trip_inside_india(self) -> None:
+        response = self.post(create_payload(origin=BHUBANESWAR, destination=PURI))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        request = self.service.plan_routes.call_args.args[0]
+        self.assertEqual([country.code for country in request.countries], ['IN'])
+
+    def test_explains_trip_area_errors(self) -> None:
+        cases = (
+            ({'origin': BHUBANESWAR}, 'destination', 'must be in the same country'),
+            (
+                {'origin': {'latitude': 51.5, 'longitude': -0.12}},
+                'origin',
+                'United States or India',
+            ),
+        )
+
+        for overrides, field, message in cases:
+            with self.subTest(field=field):
+                errors = self.post(create_payload(**overrides)).json()['errors']
+                self.assertIn(message, str(errors[field]))
+
     def test_cargo_limit_is_configurable(self) -> None:
         with patch(
             'src.apps.routing.serializers.route_request_serializer.get_environment_settings',
             return_value=Mock(
-                maximum_cargo_weight_lb=50_000, default_empty_truck_weight_lb=35_000
+                maximum_cargo_weight_lb=50_000,
+                default_empty_truck_weight_lb=35_000,
+                supported_countries=tuple(COUNTRIES.values()),
             ),
         ):
             accepted = self.post(create_payload(cargo_weight_lb=50_000))

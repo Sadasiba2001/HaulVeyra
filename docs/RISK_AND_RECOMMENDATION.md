@@ -8,7 +8,7 @@ This document explains how HaulVeyra turns routes and forecasts into a recommend
 
 Three route options are required. TomTom is asked for three, but some of its suggestions can be almost identical.
 
-A route is removed if it leaves the United States, or if at least 80% of it follows a route already in the list.
+A route is removed if it leaves the country of the trip, or if at least 80% of it follows a route already in the list.
 
 If fewer than three remain, the backend asks TomTom for routes that pass through up to four areas, on both sides of the fastest route. These are real truck routes with the same vehicle limits. One is used only if it also takes at most 1.5 times as long as the fastest route and does not drive out and back along the same road. This search stops after 10 seconds.
 

@@ -3,6 +3,7 @@ from datetime import datetime
 from typing import Self
 
 from src.common.attribution import Attribution
+from src.common.geography.countries import Country
 from src.common.geography.polyline import Coordinate, decode_polyline
 from src.common.units import meters_to_miles
 
@@ -28,6 +29,7 @@ class RouteRequest:
     destination: Coordinate
     departure_time: datetime
     truck: TruckProfile
+    countries: tuple[Country, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,6 +69,7 @@ class Route:
     arrival_time: datetime
     timing_points: tuple[RouteTimingPoint, ...]
     country_codes: frozenset[str]
+    has_unclassified_roads: bool = False
 
     def __post_init__(self) -> None:
         last_point_index = len(self.geometry.coordinates) - 1

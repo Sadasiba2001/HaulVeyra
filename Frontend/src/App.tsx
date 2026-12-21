@@ -3,6 +3,7 @@ import { ConnectionStatus } from '@/features/connection/components/connection-st
 import { MapWorkspace } from '@/features/map/components/map-workspace'
 import { TripTitle } from '@/features/routes/components/trip-title'
 import { ThemeToggle } from '@/components/common/theme-toggle'
+import { UnitToggle } from '@/components/common/unit-toggle'
 import { useMapStore } from '@/stores/map-store'
 import { TripSummaryStrip } from '@/features/routes/components/trip-summary-strip'
 import { TripPanel } from '@/features/trip-planner/components/trip-panel'
@@ -20,6 +21,7 @@ export function App() {
           <>
             <TripTitle />
             <ConnectionStatus />
+            <UnitToggle />
             <ThemeToggle />
           </>
         }

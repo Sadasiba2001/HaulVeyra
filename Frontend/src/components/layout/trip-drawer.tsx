@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { PanelLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { isChoosingForPanel, useLocationPickerStore } from '@/stores/location-picker-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -19,6 +20,15 @@ export function TripDrawer({ title, children }: TripDrawerProps) {
         if (selectedCheckpointId && selectedCheckpointId !== previous.selectedCheckpointId) {
           setIsOpen(false)
         }
+      }),
+    [],
+  )
+
+  useEffect(
+    () =>
+      useLocationPickerStore.subscribe((state, previous) => {
+        const isChoosing = isChoosingForPanel(state)
+        if (isChoosing !== isChoosingForPanel(previous)) setIsOpen(!isChoosing)
       }),
     [],
   )

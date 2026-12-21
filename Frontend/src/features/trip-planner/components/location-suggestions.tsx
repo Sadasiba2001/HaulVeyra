@@ -1,12 +1,14 @@
 import { AttributionList } from '@/components/common/attribution-list'
 import { LoadingState } from '@/components/common/loading-state'
 import { Button } from '@/components/ui/button'
-import { ApiError } from '@/lib/api/api-error'
-import { formatAddress } from '@/lib/format'
+import { COUNTRIES } from '@/config/countries'
 import { cn } from '@/lib/utils'
+import { usePreferencesStore } from '@/stores/preferences-store'
 import type { LocationSuggestion } from '@/types/location'
 import type { LocationSearchState } from '../hooks/use-location-search'
+import { describeLookupError } from '../utils/lookup-error'
 import { getOptionId } from '../utils/option-id'
+import { describeCoordinates, describeSuggestion } from '../utils/suggestion-display'
 
 interface LocationSuggestionsProps {
   listId: string
@@ -17,16 +19,6 @@ interface LocationSuggestionsProps {
   onSelect: (suggestion: LocationSuggestion) => void
 }
 
-function describeSearchError(error: Error): string {
-  if (error instanceof ApiError && error.status === 429) {
-    const seconds = error.retryAfterSeconds
-    return seconds
-      ? `Too many searches. Try again in ${seconds} seconds.`
-      : 'Too many searches. Wait a moment, then try again.'
-  }
-  return error.message
-}
-
 export function LocationSuggestions({
   listId,
   label,
@@ -35,14 +27,24 @@ export function LocationSuggestions({
   onHighlight,
   onSelect,
 }: LocationSuggestionsProps) {
+  const country = COUNTRIES[usePreferencesStore((state) => state.country)]
+
   if (search.status === 'idle') return null
   if (search.status === 'loading') return <LoadingState label="Searching locations" rows={3} />
+
+  if (search.status === 'hint') {
+    return (
+      <p role="status" className="p-1 text-sm">
+        {search.message}
+      </p>
+    )
+  }
 
   if (search.status === 'error') {
     return (
       <div className="grid gap-2">
         <p role="alert" className="p-1 text-sm">
-          {describeSearchError(search.error)}
+          {describeLookupError(search.error)}
         </p>
         <Button
           type="button"
@@ -56,12 +58,14 @@ export function LocationSuggestions({
     )
   }
 
-  const { locations, attributions } = search.result
+  const { result, coordinates } = search
+  const { locations, attributions } = result
 
   if (locations.length === 0) {
     return (
       <p role="status" className="p-1 text-sm">
-        No matching places in the United States. Try a city, state or full address.
+        No matching places in {country.nameInText}. Check the spelling, change the country, or
+        choose a point on the map.
       </p>
     )
   }
@@ -70,9 +74,7 @@ export function LocationSuggestions({
     <>
       <ul id={listId} role="listbox" aria-label={`${label} suggestions`} className="grid">
         {locations.map((location, index) => {
-          const address = formatAddress(location.formatted_address)
-          const region = [location.city, location.state].filter(Boolean).join(', ')
-          const detail = [address, region].find((text) => text && text !== location.name)
+          const { title, detail, typeLabel, Icon } = describeSuggestion(location)
 
           return (
             <li
@@ -84,14 +86,20 @@ export function LocationSuggestions({
               onMouseMove={() => onHighlight(index)}
               onClick={() => onSelect(location)}
               className={cn(
-                'grid min-h-11 cursor-pointer content-center rounded-md px-3 py-1.5 text-sm',
+                'flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2.5 py-1.5 text-sm',
                 index === activeIndex && 'bg-muted',
               )}
             >
-              <span className="font-bold">{location.name ?? address}</span>
-              {detail && location.name && (
-                <span className="text-[0.8125rem] text-muted-foreground">{detail}</span>
-              )}
+              <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              <span className="grid min-w-0 flex-1">
+                <span className="font-bold wrap-anywhere">{title}</span>
+                <span className="text-[0.8125rem] wrap-anywhere text-muted-foreground">
+                  {coordinates ? describeCoordinates(coordinates) : detail}
+                </span>
+              </span>
+              <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                {coordinates ? 'Point' : typeLabel}
+              </span>
             </li>
           )
         })}

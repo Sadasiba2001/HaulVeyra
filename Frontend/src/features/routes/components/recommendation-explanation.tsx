@@ -1,3 +1,4 @@
+import { useUnits } from '@/hooks/use-units'
 import type { Recommendation } from '@/types/trip-plan'
 import { formatRouteNumber, humanizeRouteIds } from '../utils/route-display'
 
@@ -19,6 +20,7 @@ export function RecommendationExplanation({ recommendation }: { recommendation: 
     explanation,
     provisional_reason: provisional,
   } = recommendation
+  const units = useUnits()
   const unavailable = outcome === 'recommended' ? null : UNAVAILABLE_RECOMMENDATIONS[outcome]
 
   return (
@@ -26,7 +28,7 @@ export function RecommendationExplanation({ recommendation }: { recommendation: 
       <h4 className="font-mono text-xs font-normal text-accent-text uppercase">
         {unavailable?.title ?? `Why route ${formatRouteNumber(routeId ?? '')}?`}
       </h4>
-      <p>{humanizeRouteIds(explanation)}</p>
+      <p>{units.localize(humanizeRouteIds(explanation))}</p>
       {provisional && <p className="text-muted-foreground">{humanizeRouteIds(provisional)}</p>}
       {unavailable && <p className="text-muted-foreground">{unavailable.advice}</p>}
     </section>

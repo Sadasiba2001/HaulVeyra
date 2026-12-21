@@ -72,6 +72,11 @@
     cursor: pointer;
   }
 
+  * {
+    scrollbar-color: var(--input) transparent;
+    scrollbar-width: thin;
+  }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -91,6 +96,24 @@
   ::selection {
     background: var(--primary);
     color: var(--primary-foreground);
+  }
+}
+
+.location-popup {
+  z-index: 5;
+
+  .maplibregl-popup-content {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--popover);
+    padding: 0;
+    color: var(--popover-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  .maplibregl-popup-tip {
+    display: none;
   }
 }
 

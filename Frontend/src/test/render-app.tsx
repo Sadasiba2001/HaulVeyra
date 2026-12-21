@@ -3,8 +3,11 @@ import userEvent from '@testing-library/user-event'
 import type { InternalAxiosRequestConfig } from 'axios'
 import { App } from '@/App'
 import { Providers } from '@/app/providers'
+import { useLocationPickerStore } from '@/stores/location-picker-store'
 import { useMapStore } from '@/stores/map-store'
+import { usePreferencesStore } from '@/stores/preferences-store'
 import { useWorkspaceStore } from '@/stores/workspace-store'
+import type { Coordinates } from '@/types/api'
 import type { LocationSuggestion } from '@/types/location'
 import type { TripPlan } from '@/types/trip-plan'
 import { buildTimeline } from './map-fixtures'
@@ -15,6 +18,7 @@ type Responder = Parameters<typeof mockHttp>[0]
 
 interface AppApi {
   search?: Responder
+  reverse?: Responder
   plan?: Responder
   timeline?: Responder
 }
@@ -39,6 +43,20 @@ export function readQuery(config: InternalAxiosRequestConfig): string {
   return (config.params as { query: string }).query
 }
 
+export function reverseResult(
+  location: LocationSuggestion,
+  config: InternalAxiosRequestConfig,
+  distanceMeters: number | null = 20,
+) {
+  const point = config.params as Coordinates
+  return success({
+    provider: 'geoapify',
+    location: { ...location, ...point },
+    nearest_address: distanceMeters === null ? null : { ...point, distance_meters: distanceMeters },
+    attributions: [],
+  })
+}
+
 function searchKnownLocations(config: InternalAxiosRequestConfig) {
   const query = readQuery(config)
   return searchResult([chicago, denver].filter(({ name }) => name?.toLowerCase().startsWith(query)))
@@ -46,13 +64,17 @@ function searchKnownLocations(config: InternalAxiosRequestConfig) {
 
 export function renderApp({
   search = searchKnownLocations,
+  reverse = (config) => reverseResult(chicago, config),
   plan = () => success(buildPlan()),
   timeline = () => success(buildTimeline(buildPlan())),
 }: AppApi = {}) {
   useWorkspaceStore.setState(useWorkspaceStore.getInitialState(), true)
   useMapStore.setState(useMapStore.getInitialState(), true)
+  useLocationPickerStore.setState(useLocationPickerStore.getInitialState(), true)
+  usePreferencesStore.setState({ country: 'US', units: 'imperial' })
   const adapter = mockHttp((config) => {
     if (config.url === '/geocoding/autocomplete/') return search(config)
+    if (config.url === '/geocoding/reverse/') return reverse(config)
     if (config.url === '/trips/plan/') return plan(config)
     if (config.url === '/weather/timeline/') return timeline(config)
     return { body: healthyBody }
@@ -66,6 +88,8 @@ export function renderApp({
     unmount,
     getAllCalls: () => adapter.mock.calls,
     getSearches: () => getCalls('/geocoding/autocomplete/'),
+    getReverseRequests: () =>
+      getCalls('/geocoding/reverse/').map(({ params }) => params as Coordinates),
     getPlanRequests: () =>
       getCalls('/trips/plan/').map(({ data }) => JSON.parse(data as string) as unknown),
     getTimelineRequests: () =>

@@ -1,8 +1,9 @@
+import type { Coordinates } from '@/types/api'
+
 const LOCALE = 'en-US'
-const SHORT_DISTANCE_MILES = 10
+const ZONE_NAMES = new Map([['Asia/Kolkata', 'IST']])
 
 const numberFormatter = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 })
-const integerFormatter = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 })
 const calendarDateFormatter = new Intl.DateTimeFormat(LOCALE, {
   weekday: 'short',
   month: 'short',
@@ -14,15 +15,6 @@ export interface ZonedTime {
   date: string
   time: string
   zone: string
-}
-
-export function formatMiles(miles: number): string {
-  const formatter = miles < SHORT_DISTANCE_MILES ? numberFormatter : integerFormatter
-  return `${formatter.format(miles)} mi`
-}
-
-export function formatPounds(pounds: number): string {
-  return `${numberFormatter.format(pounds)} lb`
 }
 
 export function formatPercent(percent: number): string {
@@ -67,10 +59,14 @@ export function formatZonedTime(instant: Date | string, timeZone: string): Zoned
   return {
     date: `${read('month')} ${read('day')}`,
     time: `${read('hour')}:${read('minute')}`,
-    zone: read('timeZoneName'),
+    zone: ZONE_NAMES.get(timeZone) ?? read('timeZoneName'),
   }
 }
 
 export function formatAddress(formattedAddress: string): string {
-  return formattedAddress.replace(/, United States( of America)?$/, '')
+  return formattedAddress.replace(/, (United States( of America)?|India)$/, '')
+}
+
+export function formatCoordinates({ latitude, longitude }: Coordinates): string {
+  return `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`
 }

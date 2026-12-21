@@ -7,17 +7,12 @@ from rest_framework import serializers
 
 from config.env_config import get_environment_settings
 from src.apps.routing.entities import RouteRequest, TruckProfile
+from src.common.geography.countries import Country, format_country_names
 from src.common.geography.polyline import Coordinate
 
 PLANNING_WINDOW = timedelta(days=10)
 PAST_DEPARTURE_TOLERANCE = timedelta(minutes=5)
 IDENTICAL_COORDINATE_DECIMAL_PLACES = 5
-
-UNITED_STATES_BOUNDS = (
-    ((24.3, 49.4), (-125.0, -66.9)),
-    ((51.0, 71.5), (-180.0, -129.9)),
-    ((18.8, 22.3), (-160.4, -154.7)),
-)
 
 
 def get_default_empty_truck_weight() -> float:
@@ -55,11 +50,9 @@ class CoordinatesSerializer(serializers.Serializer):
     longitude = serializers.FloatField(min_value=-180, max_value=180)
 
     def validate(self, attrs: dict[str, float]) -> dict[str, float]:
-        if not any(
-            south <= attrs['latitude'] <= north and west <= attrs['longitude'] <= east
-            for (south, north), (west, east) in UNITED_STATES_BOUNDS
-        ):
-            raise serializers.ValidationError('Location must be within the United States.')
+        if not find_countries(to_coordinate(attrs)):
+            names = format_country_names(get_environment_settings().supported_countries)
+            raise serializers.ValidationError(f'Location must be within {names}.')
         return attrs
 
 
@@ -84,13 +77,24 @@ class RouteRequestSerializer(serializers.Serializer):
             raise serializers.ValidationError(
                 {'destination': ['Destination must be different from the origin.']}
             )
+        if not find_countries(to_coordinate(attrs['origin']), to_coordinate(attrs['destination'])):
+            raise serializers.ValidationError(
+                {
+                    'destination': [
+                        'Origin and destination must be in the same country. '
+                        'Trips between countries are not supported.'
+                    ]
+                }
+            )
         return attrs
 
     def to_route_request(self) -> RouteRequest:
         values = self.validated_data
+        origin = to_coordinate(values['origin'])
+        destination = to_coordinate(values['destination'])
         return RouteRequest(
-            origin=to_coordinate(values['origin']),
-            destination=to_coordinate(values['destination']),
+            origin=origin,
+            destination=destination,
             departure_time=values['departure_time'],
             truck=TruckProfile(
                 cargo_weight_lb=values['cargo_weight_lb'],
@@ -101,7 +105,16 @@ class RouteRequestSerializer(serializers.Serializer):
                 axle_count=values['axle_count'],
                 axle_weight_lb=values['axle_weight_lb'],
             ),
+            countries=find_countries(origin, destination),
         )
+
+
+def find_countries(*coordinates: Coordinate) -> tuple[Country, ...]:
+    return tuple(
+        country
+        for country in get_environment_settings().supported_countries
+        if all(country.may_contain(coordinate) for coordinate in coordinates)
+    )
 
 
 def to_coordinate(values: dict[str, float]) -> Coordinate:

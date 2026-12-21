@@ -1,21 +1,30 @@
 import { useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
-import { X, type LucideIcon } from 'lucide-react'
+import { LocateFixed, MapPinned, X, type LucideIcon } from 'lucide-react'
 import { FieldMessage } from '@/components/common/field-message'
+import { IconButton } from '@/components/common/icon-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { formatAddress } from '@/lib/format'
-import type { LocationSuggestion, SelectedLocation } from '@/types/location'
+import { cn } from '@/lib/utils'
+import { useLocationPickerStore } from '@/stores/location-picker-store'
+import type { Coordinates } from '@/types/api'
+import type { LocationSuggestion, SelectedLocation, TripEnd } from '@/types/location'
+import { useCurrentLocation } from '../hooks/use-current-location'
 import { useLocationSearch } from '../hooks/use-location-search'
 import { toSelectedLocation } from '../utils/location'
 import { getOptionId } from '../utils/option-id'
 import { LocationSuggestions } from './location-suggestions'
 
+const ACTION_CLASS_NAME = 'relative h-7 w-10 after:absolute after:-inset-y-2 after:inset-x-0'
+
 interface LocationAutocompleteProps {
+  end: TripEnd
   label: string
   icon: LucideIcon
   value: SelectedLocation | null
+  near: Coordinates | null
   error?: string
   inputRef: Ref<HTMLInputElement>
   onChange: (location: SelectedLocation | null) => void
@@ -23,9 +32,11 @@ interface LocationAutocompleteProps {
 }
 
 export function LocationAutocomplete({
+  end,
   label,
   icon: Icon,
   value,
+  near,
   error,
   inputRef,
   onChange,
@@ -34,13 +45,15 @@ export function LocationAutocomplete({
   const [draft, setDraft] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
+  const startPicking = useLocationPickerStore((state) => state.startPicking)
+  const { locate, isLocating, problem: locationProblem } = useCurrentLocation(end)
   const anchorRef = useRef<HTMLDivElement>(null)
   const inputId = useId()
   const listId = useId()
   const messageId = useId()
 
   const text = value ? formatAddress(value.formatted_address) : draft
-  const search = useLocationSearch(draft, isOpen && !value)
+  const search = useLocationSearch(draft, { isActive: isOpen && !value, near })
   const isExpanded = search.status !== 'idle'
   const suggestions = search.status === 'success' ? search.result.locations : []
   const activeSuggestion = suggestions[activeIndex]
@@ -78,8 +91,25 @@ export function LocationAutocomplete({
   }
 
   return (
-    <div className="grid gap-2">
-      <Label htmlFor={inputId}>{label}</Label>
+    <div className="grid gap-1">
+      <div className="flex h-7 items-center justify-between">
+        <Label htmlFor={inputId}>{label}</Label>
+        <div className="flex">
+          <IconButton
+            label={`Use my location as the ${end}`}
+            icon={LocateFixed}
+            aria-busy={isLocating}
+            className={cn(ACTION_CLASS_NAME, isLocating && 'animate-pulse')}
+            onClick={locate}
+          />
+          <IconButton
+            label={`Choose the ${end} on the map`}
+            icon={MapPinned}
+            className={ACTION_CLASS_NAME}
+            onClick={() => startPicking(end)}
+          />
+        </div>
+      </div>
       <Popover open={isExpanded} onOpenChange={setIsOpen}>
         <PopoverAnchor asChild>
           <div ref={anchorRef} className="relative">
@@ -94,7 +124,7 @@ export function LocationAutocomplete({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="City, state or address"
+              placeholder="Place or lat, lon"
               className="truncate pr-11 pl-9"
               value={text}
               aria-autocomplete="list"
@@ -106,7 +136,9 @@ export function LocationAutocomplete({
               onChange={(event) => changeText(event.target.value)}
               onClick={() => setIsOpen(true)}
               onKeyDown={handleKeyDown}
-              onBlur={onBlur}
+              onBlur={() => {
+                if (text) onBlur()
+              }}
             />
             {text && (
               <Button
@@ -145,7 +177,7 @@ export function LocationAutocomplete({
           />
         </PopoverContent>
       </Popover>
-      <FieldMessage id={messageId} error={error} />
+      <FieldMessage id={messageId} error={error} hint={value ? undefined : locationProblem} />
     </div>
   )
 }

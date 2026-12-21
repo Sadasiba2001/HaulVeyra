@@ -25,7 +25,10 @@ export function ConnectionStatus() {
       <PopoverTrigger asChild>
         <Button variant="ghost" className="px-3">
           <Icon aria-hidden="true" className={iconClassName} />
-          <span className="sr-only">Planning service:</span> <span aria-live="polite">{label}</span>
+          <span className="sr-only">Planning service:</span>{' '}
+          <span aria-live="polite" className="max-sm:sr-only">
+            {label}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" aria-label="Planning service status">
