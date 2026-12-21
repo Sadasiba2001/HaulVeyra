@@ -118,6 +118,23 @@ class GeoapifyProviderTests(SimpleTestCase):
             ('Puri', '752001', 'IN'),
         )
 
+    def test_keeps_only_confirmed_house_numbers(self) -> None:
+        cases = (
+            ({'confidence': 1, 'confidence_building_level': 1}, '233'),
+            ({'confidence': 0.5, 'confidence_building_level': 0}, None),
+            ({'confidence': 0.24}, None),
+            ({'confidence': 0.9}, '233'),
+            ({}, None),
+        )
+
+        for rank, house_number in cases:
+            with self.subTest(rank=rank):
+                self.http_client.get_json.return_value = {
+                    'results': [{**GEOAPIFY_CHICAGO, 'housenumber': '233', 'rank': rank}]
+                }
+                location = self.provider.suggest_locations(CHICAGO_QUERY).locations[0]
+                self.assertEqual(location.house_number, house_number)
+
     def test_recognizes_location_types(self) -> None:
         cases = (
             ({'result_type': 'county'}, LocationType.DISTRICT),
@@ -216,6 +233,7 @@ class PhotonProviderTests(SimpleTestCase):
             location.formatted_address, '10 Main Street, Dallas, 75201, United States'
         )
         self.assertEqual(location.city, 'Dallas')
+        self.assertEqual(location.house_number, '10')
         self.assertIsNone(location.state)
 
     def test_finds_the_nearest_location(self) -> None:

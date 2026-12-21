@@ -14,3 +14,7 @@ class LocationSerializer(serializers.Serializer):
     country_code = serializers.CharField()
     timezone = serializers.CharField()
     type = serializers.CharField()
+
+
+class SuggestedLocationSerializer(LocationSerializer):
+    match = serializers.CharField()

@@ -19,6 +19,11 @@ class LocationType(StrEnum):
     STREET = 'street'
 
 
+class LocationMatch(StrEnum):
+    FULL = 'full'
+    PARTIAL = 'partial'
+
+
 @dataclass(frozen=True, slots=True)
 class Location:
     name: str | None
@@ -36,6 +41,8 @@ class Location:
     other_names: tuple[str, ...] = ()
     importance: float = 0
     confidence: float = 0
+    house_number: str | None = None
+    match: LocationMatch | None = None
 
     @property
     def coordinate(self) -> Coordinate:
@@ -55,6 +62,7 @@ class LocationSearchResult:
     provider: str
     locations: tuple[Location, ...]
     attributions: tuple[Attribution, ...]
+    missing_house_number: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

@@ -146,9 +146,11 @@ curl "http://127.0.0.1:8001/api/v1/geocoding/autocomplete/?query=Chicago&country
         "country": "United States",
         "country_code": "US",
         "timezone": "America/Chicago",
-        "type": "city"
+        "type": "city",
+        "match": "full"
       }
     ],
+    "missing_house_number": null,
     "attributions": [
       { "text": "Powered by Geoapify", "url": "https://www.geoapify.com/" },
       { "text": "© OpenStreetMap contributors", "url": "https://www.openstreetmap.org/copyright" }
@@ -160,7 +162,9 @@ curl "http://127.0.0.1:8001/api/v1/geocoding/autocomplete/?query=Chicago&country
 - `provider` is `geoapify` or `photon`.
 - `type` is `address`, `airport`, `area`, `city`, `district`, `industrial`, `place`, `postcode`, `state`, `station` or `street`.
 - `name`, `city`, `district`, `state`, `postcode` and `timezone` can be `null`. Photon returns no time zone; it is filled in only for a country that has one, such as India.
-- Results are ordered by how well they match the text, then by importance. Duplicates are removed.
+- Results are ordered by how well they match the text, then by importance and by distance from the `near` point. Distance only decides between similar matches. Duplicates are removed.
+- `match` is `full` when every typed word, and the typed house number if any, is found in the result. Otherwise it is `partial`. A `full` match can still be a street or an area, so use `type` for the precision.
+- A house number is a number at the start of the text, such as `21/136` or `233`. It counts as found only when the provider confirms that building. If no result has it, `missing_house_number` holds the typed number; otherwise it is `null`.
 - If nothing matches, `locations` is empty and the status is still 200.
 
 Status codes: 200, 400, 429, 502, 503, 504.

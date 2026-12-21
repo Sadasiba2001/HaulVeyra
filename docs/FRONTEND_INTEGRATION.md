@@ -55,6 +55,8 @@ Show or log `X-Request-ID` with unexpected errors. It identifies the request in 
 1. Wait until the user has typed 3 characters and paused for about 300 ms.
 2. Call `GET /geocoding/autocomplete/?query=...&country=...`, with `near_latitude` and `near_longitude` if the other end is known. Cancel the previous request, so that old results do not replace new ones.
 3. Show `name`, then the district, state and country, so that places with the same name can be told apart. `type` can choose an icon.
+   - Mark results whose `match` is `partial`, so that a similar place is not taken for the one typed.
+   - If `missing_house_number` is set, say that the house number was not found and offer to choose the point on the map.
 4. When the user picks a result, store the whole location. Clear it if they edit the text.
 
 The limit is 60 requests a minute. It is shared by search and address lookup. Only selected locations can be submitted, because the trip request needs coordinates. Most text fields can be `null`.

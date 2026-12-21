@@ -15,6 +15,8 @@ export type LocationType =
 
 export type TripEnd = 'origin' | 'destination'
 
+export type LocationMatch = 'full' | 'partial'
+
 export interface LocationSuggestion extends Coordinates {
   name: string | null
   formatted_address: string
@@ -26,11 +28,13 @@ export interface LocationSuggestion extends Coordinates {
   country_code: string | null
   timezone: string | null
   type: LocationType
+  match?: LocationMatch | null
 }
 
 export interface LocationSearchResult {
   provider: 'geoapify' | 'photon'
   locations: LocationSuggestion[]
+  missing_house_number: string | null
   attributions: Attribution[]
 }
 

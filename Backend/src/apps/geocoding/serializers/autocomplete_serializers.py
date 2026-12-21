@@ -3,7 +3,7 @@ from typing import Any
 from rest_framework import serializers
 
 from config.env_config import get_environment_settings
-from src.apps.geocoding.serializers.location_serializers import LocationSerializer
+from src.apps.geocoding.serializers.location_serializers import SuggestedLocationSerializer
 from src.common.serializers import AttributionSerializer
 
 MINIMUM_QUERY_LENGTH = 3
@@ -43,5 +43,6 @@ class AutocompleteQuerySerializer(serializers.Serializer):
 
 class LocationSearchResultSerializer(serializers.Serializer):
     provider = serializers.CharField()
-    locations = LocationSerializer(many=True)
+    locations = SuggestedLocationSerializer(many=True)
+    missing_house_number = serializers.CharField()
     attributions = AttributionSerializer(many=True)

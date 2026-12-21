@@ -10,6 +10,7 @@ import {
   searchResult,
   success,
 } from '@/test/render-app'
+import { useLocationPickerStore } from '@/stores/location-picker-store'
 import { bhubaneswarAirport, chicago, denver, puri } from '@/test/trip-fixtures'
 
 const springfield = { ...chicago, name: 'Springfield', formatted_address: 'Springfield, IL' }
@@ -181,6 +182,30 @@ describe('LocationFields', () => {
       near_latitude: puri.latitude,
       near_longitude: puri.longitude,
     })
+  })
+
+  it('marks partial matches and offers the map when a house number is missing', async () => {
+    const street = { ...chicago, name: 'Whitehead Street', type: 'street' as const }
+    renderApp({
+      search: () =>
+        searchResult(
+          [
+            { ...street, match: 'partial' },
+            { ...denver, match: 'full' },
+          ],
+          '99999',
+        ),
+    })
+
+    await userEvent.type(getOrigin(), '99999 whitehead')
+    const [partial, full] = await screen.findAllByRole('option')
+    expect(partial).toHaveTextContent('StreetPartial match')
+    expect(full).not.toHaveTextContent('Partial match')
+    expect(screen.getByRole('status')).toHaveTextContent('House number 99999 was not found.')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Choose on the map' }))
+    await waitFor(() => expect(screen.queryByRole('option')).not.toBeInTheDocument())
+    expect(useLocationPickerStore.getState().pickingEnd).toBe('origin')
   })
 
   it('clears locations of the previous country', async () => {

@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 from django.test import SimpleTestCase
 
-from src.apps.geocoding.entities import LocationQuery
+from src.apps.geocoding.entities import LocationMatch, LocationQuery
 from src.apps.geocoding.exceptions import LocationOutsideSupportedAreaError
 from src.apps.geocoding.interfaces.geocoding_provider import (
     GeocodingProvider,
@@ -33,6 +33,10 @@ def create_indian_location(**overrides):
     return create_location(**(values | overrides))
 
 
+def without_matches(locations):
+    return tuple(replace(location, match=None) for location in locations)
+
+
 class GeocodingServiceTestCase(SimpleTestCase):
     def setUp(self) -> None:
         self.primary = Mock(spec=SearchableGeocodingProvider)
@@ -57,7 +61,7 @@ class AutocompleteTests(GeocodingServiceTestCase):
 
         result = self.service.autocomplete('Chicago', 2)
 
-        self.assertEqual(result.locations, (chicago, heights))
+        self.assertEqual(without_matches(result.locations), (chicago, heights))
         self.primary.search_locations.assert_not_called()
         self.fallback.suggest_locations.assert_not_called()
 
@@ -69,7 +73,7 @@ class AutocompleteTests(GeocodingServiceTestCase):
 
         result = self.service.autocomplete('Puri', 5, 'IN', BHUBANESWAR)
 
-        self.assertEqual(result.locations, (puri,))
+        self.assertEqual(without_matches(result.locations), (puri,))
         self.primary.suggest_locations.assert_called_once_with(
             LocationQuery('Puri', 10, ('IN',), BHUBANESWAR)
         )
@@ -79,12 +83,23 @@ class AutocompleteTests(GeocodingServiceTestCase):
         toronto = create_location(country_code='CA', formatted_address='Toronto, Canada')
         self.primary.suggest_locations.return_value = create_search_result(toronto, chicago, puri)
 
-        locations = self.service.autocomplete('Puri', 5).locations
+        locations = without_matches(self.service.autocomplete('Puri', 5).locations)
 
         self.assertCountEqual(locations, (chicago, puri))
         self.assertEqual(
             self.primary.suggest_locations.call_args.args[0].country_codes, ('US', 'IN')
         )
+
+    def test_labels_matches_and_reports_a_missing_house_number(self) -> None:
+        street = create_location(
+            name='Whitehead Street', formatted_address='Whitehead Street, Key West, FL'
+        )
+        self.primary.suggest_locations.return_value = create_search_result(street)
+
+        result = self.service.autocomplete('99999 Whitehead Street', 5)
+
+        self.assertEqual(result.missing_house_number, '99999')
+        self.assertEqual(result.locations, (replace(street, match=LocationMatch.PARTIAL),))
 
     def test_searches_further_when_no_suggestion_matches_every_word(self) -> None:
         key = create_location(
@@ -96,14 +111,18 @@ class AutocompleteTests(GeocodingServiceTestCase):
         self.primary.suggest_locations.return_value = create_search_result(key)
         self.primary.search_locations.return_value = create_search_result(key_west)
 
-        self.assertEqual(self.service.autocomplete('Key West', 5).locations, (key_west, key))
+        self.assertEqual(
+            without_matches(self.service.autocomplete('Key West', 5).locations), (key_west, key)
+        )
 
     def test_keeps_suggestions_when_the_further_search_fails(self) -> None:
         chicago = create_location()
         self.primary.suggest_locations.return_value = create_search_result(chicago)
         self.primary.search_locations.side_effect = ExternalServiceUnavailableError()
 
-        self.assertEqual(self.service.autocomplete('Chicago yard', 5).locations, (chicago,))
+        self.assertEqual(
+            without_matches(self.service.autocomplete('Chicago yard', 5).locations), (chicago,)
+        )
 
     def test_fills_in_the_time_zone_of_a_country_with_only_one(self) -> None:
         self.primary.suggest_locations.return_value = create_search_result(

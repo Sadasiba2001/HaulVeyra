@@ -31,10 +31,14 @@ export function failure(status: number, errors: unknown, headers?: Record<string
   return { status, headers, body: { success: false, message: 'The backend failed.', errors } }
 }
 
-export function searchResult(locations: LocationSuggestion[]) {
+export function searchResult(
+  locations: LocationSuggestion[],
+  missingHouseNumber: string | null = null,
+) {
   return success({
     provider: 'geoapify',
     locations,
+    missing_house_number: missingHouseNumber,
     attributions: [{ text: 'Powered by Geoapify', url: 'https://www.geoapify.com/' }],
   })
 }

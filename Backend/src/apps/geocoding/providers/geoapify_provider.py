@@ -15,6 +15,7 @@ from src.common.geography.countries import COUNTRIES
 from src.common.geography.polyline import Coordinate
 
 GEOAPIFY_ATTRIBUTION = Attribution('Powered by Geoapify', 'https://www.geoapify.com/')
+HOUSE_NUMBER_MIN_CONFIDENCE = 0.5
 RESULT_TYPES = {
     'building': LocationType.ADDRESS,
     'city': LocationType.CITY,
@@ -107,7 +108,17 @@ def normalize_result(result: Mapping[str, Any]) -> Location:
         other_names=tuple(map(str, (result.get('other_names') or {}).values())),
         importance=float(rank.get('importance') or 0),
         confidence=float(rank.get('confidence') or 0),
+        house_number=find_confirmed_house_number(result, rank),
     )
+
+
+def find_confirmed_house_number(
+    result: Mapping[str, Any], rank: Mapping[str, Any]
+) -> str | None:
+    confidence = rank.get('confidence_building_level', rank.get('confidence'))
+    if confidence is None or float(confidence) < HOUSE_NUMBER_MIN_CONFIDENCE:
+        return None
+    return result.get('housenumber')
 
 
 def format_address(result: Mapping[str, Any]) -> str:

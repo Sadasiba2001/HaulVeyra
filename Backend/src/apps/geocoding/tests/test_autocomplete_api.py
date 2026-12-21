@@ -47,8 +47,10 @@ class AutocompleteApiTests(ApiTestCase):
                         'country_code': 'US',
                         'timezone': None,
                         'type': 'city',
+                        'match': None,
                     }
                 ],
+                'missing_house_number': None,
                 'attributions': [
                     {
                         'text': '© OpenStreetMap contributors',

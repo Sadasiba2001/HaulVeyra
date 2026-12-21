@@ -17,6 +17,7 @@ interface SuggestionDisplay {
   title: string
   detail: string
   typeLabel: string
+  matchLabel: string | null
   Icon: LucideIcon
 }
 
@@ -44,19 +45,21 @@ function describeRegion({ name, city, district, state, country }: LocationSugges
 export function describeSuggestion(location: LocationSuggestion): SuggestionDisplay {
   const { name, formatted_address: address, type } = location
   const { label: typeLabel, Icon } = LOCATION_TYPES[type]
+  const matchLabel = location.match === 'partial' ? 'Partial' : null
   if (!name) {
     const isKnownAddress = location.city !== null && address.includes(location.city)
     return {
       title: address,
       detail: isKnownAddress ? '' : describeRegion(location),
       typeLabel,
+      matchLabel,
       Icon,
     }
   }
 
   const remainder = address.startsWith(`${name}, `) ? address.slice(name.length + 2) : address
   const detail = REGION_TYPES.has(type) ? describeRegion(location) : remainder
-  return { title: name, detail, typeLabel, Icon }
+  return { title: name, detail, typeLabel, matchLabel, Icon }
 }
 
 export function describeCoordinates({ latitude, longitude }: Coordinates): string {

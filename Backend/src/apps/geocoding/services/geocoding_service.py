@@ -14,7 +14,12 @@ from src.apps.geocoding.interfaces.geocoding_provider import (
     GeocodingProvider,
     SearchableGeocodingProvider,
 )
-from src.apps.geocoding.services.location_ranking import has_full_match, rank_locations
+from src.apps.geocoding.services.location_ranking import (
+    find_missing_house_number,
+    has_full_match,
+    label_matches,
+    rank_locations,
+)
 from src.common.clients import call_with_fallback
 from src.common.exceptions import ApplicationError
 from src.common.geography.countries import Country
@@ -52,7 +57,12 @@ class GeocodingService:
             fallback_provider and (lambda: fallback_provider.suggest_locations(location_query)),
         )
         locations = self._keep_supported_locations(result.locations, country_codes)
-        return replace(result, locations=rank_locations(query, locations)[:limit])
+        suggestions = label_matches(query, rank_locations(query, locations, near)[:limit])
+        return replace(
+            result,
+            locations=suggestions,
+            missing_house_number=find_missing_house_number(query, suggestions),
+        )
 
     def find_location(self, coordinate: Coordinate) -> ReverseGeocodingResult:
         if not any(country.may_contain(coordinate) for country in self._countries):

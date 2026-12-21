@@ -17,6 +17,7 @@ interface LocationSuggestionsProps {
   activeIndex: number
   onHighlight: (index: number) => void
   onSelect: (suggestion: LocationSuggestion) => void
+  onChooseOnMap: () => void
 }
 
 export function LocationSuggestions({
@@ -26,6 +27,7 @@ export function LocationSuggestions({
   activeIndex,
   onHighlight,
   onSelect,
+  onChooseOnMap,
 }: LocationSuggestionsProps) {
   const country = COUNTRIES[usePreferencesStore((state) => state.country)]
 
@@ -59,7 +61,7 @@ export function LocationSuggestions({
   }
 
   const { result, coordinates } = search
-  const { locations, attributions } = result
+  const { locations, attributions, missing_house_number: missingHouseNumber } = result
 
   if (locations.length === 0) {
     return (
@@ -72,9 +74,25 @@ export function LocationSuggestions({
 
   return (
     <>
+      {missingHouseNumber && (
+        <div role="status" className="grid gap-2 p-1 pb-2 text-sm">
+          <p>
+            House number {missingHouseNumber} was not found. Choose the closest result, or pick the
+            exact point on the map.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={onChooseOnMap}
+          >
+            Choose on the map
+          </Button>
+        </div>
+      )}
       <ul id={listId} role="listbox" aria-label={`${label} suggestions`} className="grid">
         {locations.map((location, index) => {
-          const { title, detail, typeLabel, Icon } = describeSuggestion(location)
+          const { title, detail, typeLabel, matchLabel, Icon } = describeSuggestion(location)
 
           return (
             <li
@@ -97,8 +115,14 @@ export function LocationSuggestions({
                   {coordinates ? describeCoordinates(coordinates) : detail}
                 </span>
               </span>
-              <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                {coordinates ? 'Point' : typeLabel}
+              <span className="grid shrink-0 justify-items-end font-mono text-xs text-muted-foreground">
+                <span>{coordinates ? 'Point' : typeLabel}</span>
+                {matchLabel && (
+                  <span>
+                    {matchLabel}
+                    <span className="sr-only"> match</span>
+                  </span>
+                )}
               </span>
             </li>
           )

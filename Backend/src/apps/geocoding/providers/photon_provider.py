@@ -84,6 +84,7 @@ def normalize_feature(feature: Mapping[str, Any]) -> Location:
         postcode=properties.get('postcode'),
         country_code=properties.get('countrycode'),
         type=get_location_type(properties),
+        house_number=properties.get('housenumber'),
     )
 
 

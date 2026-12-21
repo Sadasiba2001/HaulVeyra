@@ -158,7 +158,7 @@ export function LocationAutocomplete({
         <PopoverContent
           align="start"
           aria-label={`${label} search`}
-          className="w-(--radix-popover-trigger-width) p-2"
+          className="max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) overflow-y-auto p-2"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
           onInteractOutside={(event) => {
@@ -174,6 +174,10 @@ export function LocationAutocomplete({
             activeIndex={activeIndex}
             onHighlight={setActiveIndex}
             onSelect={selectSuggestion}
+            onChooseOnMap={() => {
+              setIsOpen(false)
+              startPicking(end)
+            }}
           />
         </PopoverContent>
       </Popover>

@@ -58,7 +58,11 @@ export function useLocationSearch(
     return { status: 'error', error: lookup.error, retry: () => void lookup.refetch() }
   }
   if (coordinates && point.data) {
-    const result = { ...point.data, locations: [toPointLocation(point.data)] }
+    const result = {
+      ...point.data,
+      locations: [toPointLocation(point.data)],
+      missing_house_number: null,
+    }
     return { status: 'success', result, coordinates }
   }
   return search.data ? { status: 'success', result: search.data } : { status: 'loading' }
