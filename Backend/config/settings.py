@@ -12,20 +12,19 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+from config.env_config import get_environment_settings
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+environment = get_environment_settings()
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-fb**i9xjrxc9brtcjf_!4k2j&1$-o4)ulj6d6hulg=%b*$!jd$'
+SECRET_KEY = environment.secret_key.get_secret_value()
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = environment.debug
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = environment.allowed_hosts
 
 
 # Application definition
