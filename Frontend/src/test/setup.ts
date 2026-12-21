@@ -10,6 +10,8 @@ class ResizeObserverStub implements ResizeObserver {
 }
 
 vi.stubGlobal('ResizeObserver', ResizeObserverStub)
+Element.prototype.scrollIntoView = () => undefined
+Element.prototype.hasPointerCapture = () => false
 
 beforeEach(() => setViewportWidth(1440))
 afterEach(cleanup)

@@ -1,36 +1,39 @@
 import { useId } from 'react'
 import { useFormContext } from 'react-hook-form'
+import { FieldMessage } from '@/components/common/field-message'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import type { TripSettingsInput } from '../schemas'
+import type { TripFormValues } from '../schemas'
+import { formatCargoWeight } from '../utils/cargo-weight'
 
 export function CargoWeightField() {
-  const { register, formState } = useFormContext<TripSettingsInput>()
+  const { register, formState, getValues, setValue } = useFormContext<TripFormValues>()
   const inputId = useId()
   const messageId = useId()
-  const error = formState.errors.cargoWeightLb
+  const error = formState.errors.cargoWeightLb?.message
 
   return (
     <div className="grid gap-2">
       <Label htmlFor={inputId}>Cargo weight (lb)</Label>
       <Input
         id={inputId}
-        inputMode="numeric"
+        inputMode="decimal"
         autoComplete="off"
         placeholder="35,000"
         aria-invalid={Boolean(error)}
         aria-describedby={messageId}
-        {...register('cargoWeightLb')}
+        {...register('cargoWeightLb', {
+          onBlur: () =>
+            setValue('cargoWeightLb', formatCargoWeight(getValues('cargoWeightLb')), {
+              shouldValidate: true,
+            }),
+        })}
       />
-      <p
+      <FieldMessage
         id={messageId}
-        aria-live="polite"
-        className="text-[0.8125rem] text-muted-foreground data-invalid:text-destructive"
-        data-invalid={error ? '' : undefined}
-      >
-        {error?.message ??
-          'Cargo only, without the truck. Heavy loads raise the risk in strong wind.'}
-      </p>
+        error={error}
+        hint="Cargo only, without the truck. Heavy loads raise the risk in strong wind."
+      />
     </div>
   )
 }

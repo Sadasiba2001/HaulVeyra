@@ -12,7 +12,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-The development server forwards `/api` to `BACKEND_PROXY_TARGET`, which is `http://127.0.0.1:8000` by default. If another program uses port 8000, start the backend on port 8001 and change the value in `.env.local`.
+Open `http://localhost:5174`. The development server forwards `/api` to `BACKEND_PROXY_TARGET`, which is `http://127.0.0.1:8001` by default, so start the backend with `python manage.py runserver 8001`.
 
 ## Commands
 

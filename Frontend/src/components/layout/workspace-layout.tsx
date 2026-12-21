@@ -28,7 +28,7 @@ export function WorkspaceLayout({ panelTitle, panel, status, children }: Workspa
       />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {isDesktop && <TripSidebar title={panelTitle}>{panel}</TripSidebar>}
-        <main className="flex min-h-0 min-w-0 flex-1">{children}</main>
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
         {!isTabletOrWider && <MobileSheet title={panelTitle}>{panel}</MobileSheet>}
       </div>
     </div>

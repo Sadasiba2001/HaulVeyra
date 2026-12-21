@@ -4,7 +4,8 @@ import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-const DEFAULT_BACKEND_URL = 'http://127.0.0.1:8000'
+const DEFAULT_BACKEND_URL = 'http://127.0.0.1:8001'
+const DEVELOPMENT_PORT = 5174
 
 export default defineConfig(({ mode }) => {
   const { BACKEND_PROXY_TARGET } = loadEnv(mode, import.meta.dirname, 'BACKEND_')
@@ -15,6 +16,7 @@ export default defineConfig(({ mode }) => {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
     server: {
+      port: DEVELOPMENT_PORT,
       proxy: {
         '/api': {
           target: BACKEND_PROXY_TARGET || DEFAULT_BACKEND_URL,
@@ -22,10 +24,20 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }],
+          },
+        },
+      },
+    },
     test: {
       environment: 'jsdom',
       setupFiles: './src/test/setup.ts',
       restoreMocks: true,
+      env: { TZ: 'Asia/Kolkata' },
     },
   }
 })

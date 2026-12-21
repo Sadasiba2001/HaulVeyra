@@ -1,16 +1,20 @@
-import { z } from 'zod'
+import { z } from 'zod/mini'
 
 const environmentSchema = z.object({
-  VITE_API_BASE_URL: z
-    .string()
-    .regex(/^(\/(?!\/)|https?:\/\/[^/])/, 'must be a path such as /api/v1 or an http(s) URL')
-    .default('/api/v1')
-    .transform((url) => url.replace(/\/+$/, '')),
-  VITE_API_TIMEOUT_MS: z.coerce
-    .number('must be a number of milliseconds')
-    .int('must be a whole number of milliseconds')
-    .positive('must be greater than 0')
-    .default(15_000),
+  VITE_API_BASE_URL: z._default(
+    z
+      .string()
+      .check(
+        z.regex(/^(\/(?!\/)|https?:\/\/[^/])/, 'must be a path such as /api/v1 or an http(s) URL'),
+      ),
+    '/api/v1',
+  ),
+  VITE_API_TIMEOUT_MS: z._default(
+    z.coerce
+      .number('must be a number of milliseconds')
+      .check(z.int('must be a whole number of milliseconds'), z.positive('must be greater than 0')),
+    15_000,
+  ),
 })
 
 export interface Environment {
@@ -27,7 +31,7 @@ export function parseEnvironment(source: Record<string, unknown>): Environment {
   }
 
   return {
-    apiBaseUrl: result.data.VITE_API_BASE_URL,
+    apiBaseUrl: result.data.VITE_API_BASE_URL.replace(/\/+$/, ''),
     apiTimeoutMs: result.data.VITE_API_TIMEOUT_MS,
   }
 }

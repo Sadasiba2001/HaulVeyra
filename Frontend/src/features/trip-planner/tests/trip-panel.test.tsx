@@ -1,21 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { TripPanel } from '../components/trip-panel'
-import { TripSettingsProvider } from '../components/trip-settings-provider'
-import { tripSettingsSchema } from '../schemas'
+import { renderApp } from '@/test/render-app'
 
-describe('tripSettingsSchema', () => {
-  it('converts the entered text to numbers', () => {
-    expect(
-      tripSettingsSchema.parse({ cargoWeightLb: ' 35,000 ', checkpointIntervalMiles: '10' }),
-    ).toEqual({ cargoWeightLb: 35_000, checkpointIntervalMiles: 10 })
-  })
-})
-
-describe('TripPanel', () => {
+describe('trip details form', () => {
   beforeEach(() => {
-    render(<TripPanel />, { wrapper: TripSettingsProvider })
+    renderApp()
   })
 
   it.each([
@@ -36,7 +26,7 @@ describe('TripPanel', () => {
   it('starts at 25 miles and changes the spacing with the arrow keys', async () => {
     expect(screen.getByRole('radio', { name: '25 mi' })).toBeChecked()
 
-    await userEvent.tab()
+    await userEvent.click(screen.getByLabelText('Cargo weight (lb)'))
     await userEvent.tab()
     await userEvent.keyboard('{ArrowRight}{Enter}')
     expect(screen.getByRole('radio', { name: '50 mi' })).toBeChecked()

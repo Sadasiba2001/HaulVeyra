@@ -13,3 +13,13 @@ export interface ApiErrorBody {
   message: string
   errors: { code: string } | ValidationErrors
 }
+
+export interface Attribution {
+  text: string
+  url: string
+}
+
+export interface Coordinates {
+  latitude: number
+  longitude: number
+}

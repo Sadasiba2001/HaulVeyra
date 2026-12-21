@@ -5,6 +5,7 @@
   --foreground: #ece8e1;
   --card: #222225;
   --card-foreground: #ece8e1;
+  --card-selected: color-mix(in srgb, var(--primary) 8%, var(--card));
   --popover: #222225;
   --popover-foreground: #ece8e1;
   --muted: #2b2b2e;
