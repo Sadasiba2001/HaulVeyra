@@ -170,6 +170,14 @@ class RouteComparisonTests(SimpleTestCase):
         self.assertIn('route-2', comparison.provisional_reason)
         self.assertEqual(comparison.analysis_status, AnalysisStatus.PARTIAL)
 
+    def test_does_not_claim_every_route_is_unsafe_when_one_was_not_analyzed(self) -> None:
+        comparison = compare_routes([create_assessment('route-1', [NO_TRAVEL, LOW])], ['route-2'])
+
+        self.assertEqual(
+            comparison.outcome, RecommendationOutcome.INSUFFICIENT_WEATHER_DATA
+        )
+        self.assertIsNone(comparison.recommended_route_id)
+
     def test_missing_weather_cannot_rescue_a_no_travel_route(self) -> None:
         comparison = compare_routes(
             [

@@ -38,7 +38,7 @@ def compare_routes(
         route for route in ranked if route.summary.eligibility is RouteEligibility.ELIGIBLE
     ]
     recommended = eligible[0] if eligible else None
-    outcome = get_outcome(ranked, recommended)
+    outcome = get_outcome(ranked, recommended, failed_route_ids)
     routes = tuple(
         RankedRoute(
             rank=rank,
@@ -63,11 +63,15 @@ def compare_routes(
 
 
 def get_outcome(
-    ranked: Sequence[AnalyzedRoute], recommended: AnalyzedRoute | None
+    ranked: Sequence[AnalyzedRoute],
+    recommended: AnalyzedRoute | None,
+    failed_route_ids: Sequence[str],
 ) -> RecommendationOutcome:
     if recommended:
         return RecommendationOutcome.RECOMMENDED
-    if all(route.summary.eligibility is RouteEligibility.NO_TRAVEL for route in ranked):
+    if not failed_route_ids and all(
+        route.summary.eligibility is RouteEligibility.NO_TRAVEL for route in ranked
+    ):
         return RecommendationOutcome.DO_NOT_TRAVEL
     return RecommendationOutcome.INSUFFICIENT_WEATHER_DATA
 

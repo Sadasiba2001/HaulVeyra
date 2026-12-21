@@ -68,6 +68,8 @@ class EnvironmentSettingsTests(SimpleTestCase):
             'TRIP_PLANNING_RATE_LIMIT': 'fast',
             'GEOCODING_RATE_LIMIT': '0/minute',
             'TRUSTED_PROXY_COUNT': '-1',
+            'HTTPS_ONLY': 'sometimes',
+            'HSTS_SECONDS': '-1',
         }
 
         for variable, value in invalid_values.items():

@@ -22,6 +22,7 @@ class TripSummarySerializer(serializers.Serializer):
     destination = CoordinateField(source='route_request.destination')
     departure_time = serializers.DateTimeField(source='route_request.departure_time')
     checkpoint_interval_miles = serializers.IntegerField()
+    cargo_weight_category = serializers.CharField()
     truck = TruckProfileSerializer(source='route_request.truck')
 
 
@@ -41,17 +42,13 @@ class ArrivalWeatherSerializer(serializers.Serializer):
 class HazardAssessmentSerializer(serializers.Serializer):
     hazard = serializers.CharField()
     risk_level = serializers.CharField()
-    measurement = serializers.FloatField()
-    unit = serializers.CharField()
     is_raised_by_cargo_weight = serializers.BooleanField()
 
 
 class CheckpointRiskSerializer(serializers.Serializer):
     overall_risk = serializers.CharField()
-    cargo_weight_category = serializers.CharField()
     hazards = HazardAssessmentSerializer(many=True)
     primary_hazards = serializers.ListField(child=serializers.CharField())
-    triggered_hazards = serializers.ListField(child=serializers.CharField())
     reasons = serializers.ListField(child=serializers.CharField())
     weather_completeness_percent = serializers.FloatField()
 

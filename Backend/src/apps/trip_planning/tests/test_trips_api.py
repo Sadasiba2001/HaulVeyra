@@ -60,6 +60,7 @@ class TripsApiTests(ApiTestCase):
         self.assertEqual(data['recommendation']['outcome'], 'recommended')
         self.assertIs(data['recommendation']['is_provisional'], False)
         self.assertEqual(data['analysis_status'], 'complete')
+        self.assertEqual(data['trip']['cargo_weight_category'], 'over_30000_lb')
         self.assertEqual(
             data['forecast_freshness']['newest_retrieved_at'], '2026-01-30T12:00:00Z'
         )
@@ -83,7 +84,6 @@ class TripsApiTests(ApiTestCase):
         self.assertEqual(checkpoint['weather']['status'], 'available')
         self.assertEqual(checkpoint['weather']['wind_forecast_time'], '2026-01-31T15:00:00Z')
         self.assertEqual(checkpoint['risk']['overall_risk'], 'low')
-        self.assertEqual(checkpoint['risk']['cargo_weight_category'], 'over_30000_lb')
         self.assertEqual(
             [hazard['hazard'] for hazard in checkpoint['risk']['hazards']],
             ['wind', 'rain', 'snow'],

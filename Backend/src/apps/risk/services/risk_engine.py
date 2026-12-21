@@ -12,7 +12,6 @@ from src.apps.risk.policy import (
     HazardThresholds,
     RiskPolicy,
     WindLoadRule,
-    categorize_cargo_weight,
 )
 from src.apps.weather.entities import ArrivalWeather
 
@@ -41,12 +40,10 @@ class RiskEngine:
         reasons = tuple(item.reason for item in hazards if item.risk_level is not RiskLevel.LOW)
         return CheckpointRisk(
             overall_risk=overall_risk,
-            cargo_weight_category=categorize_cargo_weight(cargo_weight_lb),
             hazards=hazards,
             primary_hazards=tuple(
                 item.hazard for item in triggered if item.risk_level is overall_risk
             ),
-            triggered_hazards=tuple(item.hazard for item in triggered),
             reasons=reasons or (LOW_RISK_REASON,),
             weather_completeness_percent=round(100 * len(known) / len(hazards), 1),
         )

@@ -1,11 +1,10 @@
 from src.apps.routing.entities import ProviderRoutes, Route, RoutePlan, RouteRequest
 from src.apps.routing.exceptions import RouteNotFoundError, UnsupportedTripAreaError
 from src.apps.routing.interfaces.routing_provider import RoutingProvider
-from src.apps.routing.services.route_deduplication import remove_duplicate_routes
+from src.apps.routing.services.route_filters import is_domestic, remove_duplicate_routes
 from src.common.clients import call_with_fallback
 
 REQUESTED_ROUTE_COUNT = 3
-SUPPORTED_COUNTRY_CODES = frozenset({'USA'})
 PLANNING_NOTICES = (
     'Travel times exclude mandatory driver rest breaks.',
     'Routes are planning estimates and do not guarantee legal truck clearance or safe travel.',
@@ -45,9 +44,7 @@ class RoutingService:
 def select_domestic_routes(routes: tuple[Route, ...]) -> tuple[Route, ...]:
     if not routes:
         raise RouteNotFoundError()
-    domestic_routes = tuple(
-        route for route in routes if route.country_codes <= SUPPORTED_COUNTRY_CODES
-    )
+    domestic_routes = tuple(filter(is_domestic, routes))
     if not domestic_routes:
         raise UnsupportedTripAreaError()
     return domestic_routes
@@ -57,6 +54,6 @@ def explain_route_count(route_count: int) -> str | None:
     if route_count >= REQUESTED_ROUTE_COUNT:
         return None
     return (
-        f'The routing provider supplied {route_count} distinct truck route(s) '
+        f'Only {route_count} distinct truck route(s) could be found '
         f'instead of the {REQUESTED_ROUTE_COUNT} requested.'
     )

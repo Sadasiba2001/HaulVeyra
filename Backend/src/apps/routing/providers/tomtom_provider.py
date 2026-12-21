@@ -1,5 +1,5 @@
 import math
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
@@ -9,15 +9,16 @@ from src.apps.routing.entities import (
     RouteGeometry,
     RouteRequest,
     RouteTimingPoint,
+    ShapingArea,
     TruckProfile,
 )
 from src.apps.routing.exceptions import LocationNotRoutableError, RouteNotFoundError
 from src.common.attribution import Attribution
 from src.common.clients import HttpClient, UpstreamRequestRejectedError
 from src.common.exceptions import ApplicationError, ExternalServiceError
+from src.common.geography.polyline import Coordinate
 from src.common.units import feet_to_meters, pounds_to_kilograms
 
-TOMTOM_ATTRIBUTION = Attribution('© TomTom', 'https://www.tomtom.com/')
 REJECTION_ERRORS: dict[str, type[ApplicationError]] = {
     'MAP_MATCHING_FAILURE': LocationNotRoutableError,
     'NO_ROUTE_FOUND': RouteNotFoundError,
@@ -25,18 +26,39 @@ REJECTION_ERRORS: dict[str, type[ApplicationError]] = {
 
 
 class TomTomProvider:
-    def __init__(self, http_client: HttpClient, routing_url: str, api_key: str) -> None:
+    def __init__(
+        self,
+        http_client: HttpClient,
+        routing_url: str,
+        api_key: str,
+        get_attribution: Callable[[], Attribution],
+    ) -> None:
         self._http_client = http_client
+        self._get_attribution = get_attribution
         self._routing_url = routing_url.rstrip('/')
         self._api_key = api_key
 
     def find_routes(self, request: RouteRequest, route_count: int) -> ProviderRoutes:
+        return self._request_routes(
+            build_route_url(self._routing_url, request), request, route_count - 1
+        )
+
+    def find_route_through(
+        self, request: RouteRequest, shaping_area: ShapingArea
+    ) -> ProviderRoutes:
+        return self._request_routes(
+            build_route_url(self._routing_url, request, shaping_area), request, 0
+        )
+
+    def _request_routes(
+        self, url: str, request: RouteRequest, alternative_count: int
+    ) -> ProviderRoutes:
         try:
             payload = self._http_client.get_json(
-                build_route_url(self._routing_url, request),
+                url,
                 params={
                     'key': self._api_key,
-                    'maxAlternatives': route_count - 1,
+                    'maxAlternatives': alternative_count,
                     'departAt': request.departure_time.strftime('%Y-%m-%dT%H:%M:%SZ'),
                     'traffic': 'true',
                     'avoid': 'borderCrossings',
@@ -52,15 +74,26 @@ class TomTomProvider:
             routes = tuple(normalize_route(route) for route in payload['routes'])
         except (AttributeError, IndexError, KeyError, RuntimeError, TypeError, ValueError):
             raise ExternalServiceError() from None
-        return ProviderRoutes('tomtom', routes, (TOMTOM_ATTRIBUTION,))
+        return ProviderRoutes('tomtom', routes, (self._get_attribution(),))
 
 
-def build_route_url(routing_url: str, request: RouteRequest) -> str:
+def build_route_url(
+    routing_url: str, request: RouteRequest, shaping_area: ShapingArea | None = None
+) -> str:
+    shaping_locations = (
+        [f'circle({format_location(shaping_area.center)},{shaping_area.radius_meters})']
+        if shaping_area
+        else []
+    )
     locations = ':'.join(
-        f'{latitude:.6f},{longitude:.6f}'
-        for latitude, longitude in (request.origin, request.destination)
+        (format_location(request.origin), *shaping_locations, format_location(request.destination))
     )
     return f'{routing_url}/{locations}/json'
+
+
+def format_location(coordinate: Coordinate) -> str:
+    latitude, longitude = coordinate
+    return f'{latitude:.6f},{longitude:.6f}'
 
 
 def build_vehicle_parameters(truck: TruckProfile) -> dict[str, Any]:

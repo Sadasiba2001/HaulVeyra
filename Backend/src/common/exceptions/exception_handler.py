@@ -1,11 +1,11 @@
 import logging
 from typing import Any
 
-from django.core.exceptions import BadRequest, SuspiciousOperation
+from django.core.exceptions import BadRequest, RequestDataTooBig, SuspiciousOperation
 from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.http import Http404
 from rest_framework import status
-from rest_framework.exceptions import NotFound, ParseError, PermissionDenied
+from rest_framework.exceptions import APIException, NotFound, ParseError, PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import exception_handler as drf_exception_handler
 from rest_framework.views import set_rollback
@@ -36,6 +36,12 @@ APPLICATION_ERROR_STATUS_CODES: dict[type[ApplicationError], int] = {
 }
 
 
+class RequestTooLarge(APIException):
+    status_code = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
+    default_detail = 'The request body is too large.'
+    default_code = 'request_too_large'
+
+
 def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response:
     if isinstance(exc, ApplicationError):
         return build_application_error_response(exc)
@@ -56,6 +62,8 @@ def translate_django_exception(exc: Exception) -> Exception:
             return NotFound()
         case DjangoPermissionDenied():
             return PermissionDenied()
+        case RequestDataTooBig():
+            return RequestTooLarge()
         case BadRequest() | SuspiciousOperation():
             return ParseError()
         case _:

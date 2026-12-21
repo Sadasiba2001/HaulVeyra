@@ -50,10 +50,8 @@ class HazardAssessment:
 @dataclass(frozen=True, slots=True)
 class CheckpointRisk:
     overall_risk: RiskLevel
-    cargo_weight_category: CargoWeightCategory
     hazards: tuple[HazardAssessment, ...]
     primary_hazards: tuple[Hazard, ...]
-    triggered_hazards: tuple[Hazard, ...]
     reasons: tuple[str, ...]
     weather_completeness_percent: float
 

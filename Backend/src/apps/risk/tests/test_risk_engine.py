@@ -10,6 +10,7 @@ from src.apps.risk.entities import (
     RiskLevel,
     combine_risk_levels,
 )
+from src.apps.risk.policy import categorize_cargo_weight
 from src.apps.risk.services.risk_engine import RiskEngine
 from src.apps.weather.tests.factories import create_arrival_weather
 
@@ -122,7 +123,7 @@ class RiskEngineTests(SimpleTestCase):
 
         for cargo_weight, expected_category in cases:
             with self.subTest(cargo_weight=cargo_weight):
-                self.assertEqual(assess(cargo_weight).cargo_weight_category, expected_category)
+                self.assertEqual(categorize_cargo_weight(cargo_weight), expected_category)
 
     def test_combines_multiple_hazards(self) -> None:
         risk = assess(
@@ -131,7 +132,6 @@ class RiskEngineTests(SimpleTestCase):
 
         self.assertEqual(risk.overall_risk, SEVERE)
         self.assertEqual(risk.primary_hazards, (Hazard.WIND, Hazard.SNOW))
-        self.assertEqual(risk.triggered_hazards, (Hazard.WIND, Hazard.RAIN, Hazard.SNOW))
         self.assertEqual(
             risk.reasons,
             (
@@ -147,7 +147,6 @@ class RiskEngineTests(SimpleTestCase):
 
         self.assertEqual(risk.overall_risk, LOW)
         self.assertEqual(risk.primary_hazards, ())
-        self.assertEqual(risk.triggered_hazards, ())
         self.assertEqual(len(risk.reasons), 1)
         self.assertEqual(risk.weather_completeness_percent, 100)
         self.assertTrue(risk.is_weather_complete)

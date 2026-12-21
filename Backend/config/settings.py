@@ -28,6 +28,16 @@ DEBUG = environment.debug
 
 ALLOWED_HOSTS = environment.allowed_hosts
 
+SECURE_SSL_REDIRECT = environment.https_only
+SESSION_COOKIE_SECURE = environment.https_only
+CSRF_COOKIE_SECURE = environment.https_only
+SECURE_HSTS_SECONDS = environment.hsts_seconds if environment.https_only else 0
+
+if environment.https_only and environment.trusted_proxy_count:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+DATA_UPLOAD_MAX_MEMORY_SIZE = 256 * 1024
+
 
 # Application definition
 
@@ -132,11 +142,12 @@ STATIC_URL = 'static/'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+if DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
 
 
 CACHES = build_cache_config(

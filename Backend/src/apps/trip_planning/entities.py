@@ -2,7 +2,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 
-from src.apps.risk.entities import RiskLevel
+from src.apps.risk.entities import CargoWeightCategory, RiskLevel
+from src.apps.risk.policy import categorize_cargo_weight
 from src.apps.route_analysis.entities import RouteComparison
 from src.apps.routing.entities import RouteRequest
 from src.apps.weather.entities import (
@@ -19,6 +20,10 @@ from src.common.geography.polyline import Coordinate
 class TripRequest:
     route_request: RouteRequest
     checkpoint_interval_miles: int
+
+    @property
+    def cargo_weight_category(self) -> CargoWeightCategory:
+        return categorize_cargo_weight(self.route_request.truck.cargo_weight_lb)
 
 
 @dataclass(frozen=True, slots=True)

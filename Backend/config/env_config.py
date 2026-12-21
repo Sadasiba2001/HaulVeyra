@@ -48,6 +48,8 @@ class EnvironmentSettings(BaseSettings):
     debug: bool = False
     allowed_hosts: Annotated[list[str], NoDecode] = []
     log_level: LogLevel = 'INFO'
+    https_only: bool = False
+    hsts_seconds: NonNegativeInt = 0
 
     http_connect_timeout_seconds: PositiveFloat = 5
     http_read_timeout_seconds: PositiveFloat = 10
@@ -57,6 +59,9 @@ class EnvironmentSettings(BaseSettings):
     tomtom_api_key: RequiredSecret
     tomtom_routing_api_url: HttpUrl = HttpUrl(
         'https://api.tomtom.com/routing/1/calculateRoute'
+    )
+    tomtom_copyright_api_url: HttpUrl = HttpUrl(
+        'https://api.tomtom.com/map/2/copyrights/caption.json'
     )
     valhalla_api_url: HttpUrl = HttpUrl('https://valhalla1.openstreetmap.de/route')
     routing_fallback_enabled: bool = True

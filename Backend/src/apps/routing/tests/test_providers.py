@@ -5,7 +5,7 @@ from unittest.mock import Mock
 
 from django.test import SimpleTestCase
 
-from src.apps.routing.entities import RouteTimingPoint
+from src.apps.routing.entities import RouteTimingPoint, ShapingArea
 from src.apps.routing.exceptions import LocationNotRoutableError, RouteNotFoundError
 from src.apps.routing.providers.tomtom_provider import TomTomProvider
 from src.apps.routing.providers.valhalla_provider import ValhallaProvider
@@ -14,6 +14,7 @@ from src.apps.routing.tests.factories import (
     ENCODED_POLYLINE,
     create_route_request,
 )
+from src.common.attribution import Attribution
 from src.common.clients import HttpClient, UpstreamRequestRejectedError
 from src.common.exceptions import ExternalServiceError
 
@@ -85,7 +86,12 @@ class TomTomProviderTests(SimpleTestCase):
     def setUp(self) -> None:
         self.http_client = Mock(spec=HttpClient)
         self.http_client.get_json.return_value = TOMTOM_PAYLOAD
-        self.provider = TomTomProvider(self.http_client, 'https://routes.example.com/', 'test-key')
+        self.provider = TomTomProvider(
+            self.http_client,
+            'https://routes.example.com/',
+            'test-key',
+            lambda: Attribution('© TomTom', 'https://www.tomtom.com/'),
+        )
 
     def test_requests_truck_routes(self) -> None:
         self.provider.find_routes(create_route_request(), 3)
@@ -111,6 +117,23 @@ class TomTomProviderTests(SimpleTestCase):
                 'vehicleLength': 21.49,
             },
         )
+
+    def test_requests_route_through_an_area(self) -> None:
+        result = self.provider.find_route_through(
+            create_route_request(), ShapingArea((40.5, -95.25), 20_000)
+        )
+
+        (url,), options = self.http_client.get_json.call_args
+        self.assertEqual(
+            url,
+            'https://routes.example.com/41.878100,-87.629800:'
+            'circle(40.500000,-95.250000,20000):39.739200,-104.990300/json',
+        )
+        self.assertEqual(options['params']['maxAlternatives'], 0)
+        self.assertEqual(options['params']['avoid'], 'borderCrossings')
+        self.assertEqual(options['params']['travelMode'], 'truck')
+        self.assertEqual(options['params']['vehicleWeight'], 34020)
+        self.assertEqual(len(result.routes), 1)
 
     def test_normalizes_routes(self) -> None:
         result = self.provider.find_routes(create_route_request(), 3)

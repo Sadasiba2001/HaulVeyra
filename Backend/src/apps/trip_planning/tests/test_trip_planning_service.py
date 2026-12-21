@@ -270,7 +270,7 @@ class TripPlanningServiceTests(SimpleTestCase):
 
         plan = service.plan_trip(create_trip_request())
 
-        self.assertIn('supplied 1 distinct truck route(s)', plan.warnings[0])
+        self.assertIn('Only 1 distinct truck route(s)', plan.warnings[0])
         self.assertIn('estimated from average speed', plan.warnings[1])
 
     def test_propagates_routing_errors_without_requesting_weather(self) -> None:

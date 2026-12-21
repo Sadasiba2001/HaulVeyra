@@ -60,7 +60,7 @@ class RoutingServiceTests(SimpleTestCase):
         self.assertEqual(plan.routes, (original, partly_shared))
         self.assertEqual(
             plan.explanation,
-            'The routing provider supplied 2 distinct truck route(s) instead of the 3 requested.',
+            'Only 2 distinct truck route(s) could be found instead of the 3 requested.',
         )
 
     def test_excludes_routes_leaving_the_united_states(self) -> None:

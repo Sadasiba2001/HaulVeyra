@@ -31,6 +31,12 @@ class RouteRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class ShapingArea:
+    center: Coordinate
+    radius_meters: int
+
+
+@dataclass(frozen=True, slots=True)
 class RouteGeometry:
     encoded_polyline: str
     precision: int
