@@ -153,12 +153,12 @@ describe('LocationFields', () => {
     renderApp()
     await chooseLocation('Origin', 'chic', /Chicago/)
     await chooseLocation('Destination', 'denv', /Denver/)
-    expect(screen.getByText(/CST \(America\/Chicago\)/)).toBeVisible()
+    expect(screen.getByText('Local time in Chicago (CST)')).toBeVisible()
 
     await userEvent.click(screen.getByRole('button', { name: 'Swap origin and destination' }))
     expect(getOrigin()).toHaveValue('Denver, CO')
     expect(getDestination()).toHaveValue('Chicago, IL')
-    expect(screen.getByText(/MST \(America\/Denver\)/)).toBeVisible()
+    expect(screen.getByText('Local time in Denver (MST)')).toBeVisible()
   })
 
   it('searches in the chosen country and near the other end of the trip', async () => {
@@ -174,7 +174,7 @@ describe('LocationFields', () => {
 
     await userEvent.click(city as HTMLElement)
     expect(getOrigin()).toHaveValue('Puri, Odisha')
-    expect(screen.getByText(/IST \(Asia\/Kolkata\)/)).toBeVisible()
+    expect(screen.getByText('Local time in Puri (IST)')).toBeVisible()
 
     await userEvent.type(getDestination(), 'airport')
     await screen.findAllByRole('option')

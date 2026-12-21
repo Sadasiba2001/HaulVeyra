@@ -74,7 +74,7 @@ describe('trip planning', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Origin time zone' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Central' }))
     expect(screen.getByRole('combobox', { name: 'Departure date' })).toBeEnabled()
-    expect(screen.getByText(/CST \(America\/Chicago\)/)).toBeVisible()
+    expect(screen.getByText('Local time in Chicago (CST)')).toBeVisible()
   })
 
   it('lets the user choose between two equal clock times', async () => {

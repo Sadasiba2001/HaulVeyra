@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { LocateFixed, MapPinned, X, type LucideIcon } from 'lucide-react'
 import { FieldMessage } from '@/components/common/field-message'
 import { IconButton } from '@/components/common/icon-button'
@@ -17,7 +17,7 @@ import { toSelectedLocation } from '../utils/location'
 import { getOptionId } from '../utils/option-id'
 import { LocationSuggestions } from './location-suggestions'
 
-const ACTION_CLASS_NAME = 'relative h-7 w-10 after:absolute after:-inset-y-2 after:inset-x-0'
+const ACTION_CLASS_NAME = 'h-9 w-8 rounded-md text-muted-foreground hover:text-foreground'
 
 interface LocationAutocompleteProps {
   end: TripEnd
@@ -27,6 +27,7 @@ interface LocationAutocompleteProps {
   near: Coordinates | null
   error?: string
   inputRef: Ref<HTMLInputElement>
+  labelAction?: ReactNode
   onChange: (location: SelectedLocation | null) => void
   onBlur: () => void
 }
@@ -39,6 +40,7 @@ export function LocationAutocomplete({
   near,
   error,
   inputRef,
+  labelAction,
   onChange,
   onBlur,
 }: LocationAutocompleteProps) {
@@ -91,24 +93,10 @@ export function LocationAutocomplete({
   }
 
   return (
-    <div className="grid gap-1">
-      <div className="flex h-7 items-center justify-between">
+    <div className="grid gap-2">
+      <div className="flex min-h-5 items-center justify-between gap-2">
         <Label htmlFor={inputId}>{label}</Label>
-        <div className="flex">
-          <IconButton
-            label={`Use my location as the ${end}`}
-            icon={LocateFixed}
-            aria-busy={isLocating}
-            className={cn(ACTION_CLASS_NAME, isLocating && 'animate-pulse')}
-            onClick={locate}
-          />
-          <IconButton
-            label={`Choose the ${end} on the map`}
-            icon={MapPinned}
-            className={ACTION_CLASS_NAME}
-            onClick={() => startPicking(end)}
-          />
-        </div>
+        {labelAction}
       </div>
       <Popover open={isExpanded} onOpenChange={setIsOpen}>
         <PopoverAnchor asChild>
@@ -124,8 +112,8 @@ export function LocationAutocomplete({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="Place or lat, lon"
-              className="truncate pr-11 pl-9"
+              placeholder="Place or coordinates"
+              className={cn('truncate pl-9', text ? 'pr-27' : 'pr-19')}
               value={text}
               aria-autocomplete="list"
               aria-expanded={isExpanded}
@@ -140,19 +128,34 @@ export function LocationAutocomplete({
                 if (text) onBlur()
               }}
             />
-            {text && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={`Clear ${label.toLowerCase()}`}
-                className="absolute top-0 right-0"
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => changeText('')}
-              >
-                <X />
-              </Button>
-            )}
+            <div className="absolute inset-y-0 right-1 flex items-center">
+              {text && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Clear ${label.toLowerCase()}`}
+                  className={ACTION_CLASS_NAME}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => changeText('')}
+                >
+                  <X />
+                </Button>
+              )}
+              <IconButton
+                label={`Use my location as the ${end}`}
+                icon={LocateFixed}
+                aria-busy={isLocating}
+                className={cn(ACTION_CLASS_NAME, isLocating && 'animate-pulse')}
+                onClick={locate}
+              />
+              <IconButton
+                label={`Choose the ${end} on the map`}
+                icon={MapPinned}
+                className={ACTION_CLASS_NAME}
+                onClick={() => startPicking(end)}
+              />
+            </div>
           </div>
         </PopoverAnchor>
         <PopoverContent

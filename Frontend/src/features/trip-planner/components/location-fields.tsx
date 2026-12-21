@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button'
 import type { SelectedLocation, TripEnd } from '@/types/location'
 import { useLocationSelection } from '../hooks/use-location-selection'
 import type { TripFormValues } from '../schemas'
-import { CountrySelect } from './country-select'
 import { LocationAutocomplete } from './location-autocomplete'
 
 export function LocationFields() {
@@ -19,45 +18,42 @@ export function LocationFields() {
   }
 
   return (
-    <div className="grid gap-3">
-      <CountrySelect />
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <div className="grid gap-3">
-          <LocationAutocomplete
-            end="origin"
-            label="Origin"
-            icon={CircleDot}
-            value={origin.field.value}
-            near={destination.field.value}
-            error={origin.fieldState.error?.message}
-            inputRef={origin.field.ref}
-            onChange={changeFromSearch('origin')}
-            onBlur={origin.field.onBlur}
-          />
-          <LocationAutocomplete
-            end="destination"
-            label="Destination"
-            icon={MapPin}
-            value={destination.field.value}
-            near={origin.field.value}
-            error={destination.fieldState.error?.message}
-            inputRef={destination.field.ref}
-            onChange={changeFromSearch('destination')}
-            onBlur={destination.field.onBlur}
-          />
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label="Swap origin and destination"
-          className="mt-15.5"
-          disabled={!origin.field.value && !destination.field.value}
-          onClick={swapLocations}
-        >
-          <ArrowUpDown />
-        </Button>
-      </div>
+    <div className="grid gap-4">
+      <LocationAutocomplete
+        end="origin"
+        label="Origin"
+        icon={CircleDot}
+        value={origin.field.value}
+        near={destination.field.value}
+        error={origin.fieldState.error?.message}
+        inputRef={origin.field.ref}
+        labelAction={
+          <Button
+            type="button"
+            variant="ghost"
+            aria-label="Swap origin and destination"
+            className="relative -my-1 -mr-2 h-7 gap-1.5 px-2 text-muted-foreground after:absolute after:inset-x-0 after:-inset-y-2 hover:text-foreground"
+            disabled={!origin.field.value && !destination.field.value}
+            onClick={swapLocations}
+          >
+            <ArrowUpDown />
+            Swap
+          </Button>
+        }
+        onChange={changeFromSearch('origin')}
+        onBlur={origin.field.onBlur}
+      />
+      <LocationAutocomplete
+        end="destination"
+        label="Destination"
+        icon={MapPin}
+        value={destination.field.value}
+        near={origin.field.value}
+        error={destination.fieldState.error?.message}
+        inputRef={destination.field.ref}
+        onChange={changeFromSearch('destination')}
+        onBlur={destination.field.onBlur}
+      />
     </div>
   )
 }

@@ -6,12 +6,13 @@ import { RouteComparison } from '@/features/routes/components/route-comparison'
 import { useTripAnalysis } from '@/features/routes/hooks/use-trip-analysis'
 import { useWorkspaceStore } from '@/stores/workspace-store'
 import { useTripPlanning } from '../hooks/trip-planning-context'
+import { useIsPlanningTrip } from '../hooks/use-is-planning-trip'
 import { EditableTripSummary } from './editable-trip-summary'
 import { TripPlanningForm } from './trip-planning-form'
 
 export function TripPanel() {
   const analysis = useTripAnalysis()
-  const isEditingTrip = useWorkspaceStore((state) => state.isEditingTrip)
+  const isPlanning = useIsPlanningTrip()
   const editTrip = useWorkspaceStore((state) => state.editTrip)
   const closeEditor = useWorkspaceStore((state) => state.closeEditor)
   const { analyze } = useTripPlanning()
@@ -21,7 +22,7 @@ export function TripPanel() {
     analyze()
   }
 
-  if (!analysis || isEditingTrip) {
+  if (!analysis || isPlanning) {
     return (
       <>
         <TripPlanningForm onKeepResults={analysis && closeEditor} />

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Globe } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -17,10 +18,13 @@ export function CountrySelect() {
   const triggerId = useId()
 
   return (
-    <div className="flex items-center justify-between gap-3">
-      <Label htmlFor={triggerId}>Country</Label>
+    <div>
+      <Label htmlFor={triggerId} className="sr-only">
+        Country
+      </Label>
       <Select value={country} onValueChange={(code: CountryCode) => changeCountry(code)}>
-        <SelectTrigger id={triggerId} className="w-auto text-sm">
+        <SelectTrigger id={triggerId} className="w-auto">
+          <Globe aria-hidden="true" className="size-4 text-muted-foreground" />
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

@@ -31,11 +31,12 @@ const getSnapHeights = (availableHeight: number): Record<SnapPoint, number> => (
 
 interface MobileSheetProps {
   title: string
+  actions?: ReactNode
   isHidden: boolean
   children: ReactNode
 }
 
-export function MobileSheet({ title, isHidden, children }: MobileSheetProps) {
+export function MobileSheet({ title, actions, isHidden, children }: MobileSheetProps) {
   const [snapPoint, setSnapPoint] = useState<SnapPoint>('half')
   const { sheetRef, height, handleProps } = useSheetDrag({
     getHeights: getSnapHeights,
@@ -80,7 +81,7 @@ export function MobileSheet({ title, isHidden, children }: MobileSheetProps) {
     >
       <div
         {...handleProps}
-        className="relative flex h-16 shrink-0 cursor-grab touch-none items-center gap-1 pt-2 pr-2 pl-4 active:cursor-grabbing"
+        className="relative flex h-16 shrink-0 cursor-grab touch-none items-center gap-1 pt-2 pr-2 pl-5 active:cursor-grabbing"
       >
         <span
           aria-hidden="true"
@@ -89,6 +90,7 @@ export function MobileSheet({ title, isHidden, children }: MobileSheetProps) {
         <h2 id={titleId} className="mr-auto text-xl select-none">
           {title}
         </h2>
+        {actions}
         <Button
           variant="ghost"
           size="icon"
@@ -109,7 +111,7 @@ export function MobileSheet({ title, isHidden, children }: MobileSheetProps) {
         </Button>
       </div>
       {(snapPoint !== 'compact' || isDragging) && (
-        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4 pt-2">
+        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pt-2 pb-5">
           {children}
         </div>
       )}

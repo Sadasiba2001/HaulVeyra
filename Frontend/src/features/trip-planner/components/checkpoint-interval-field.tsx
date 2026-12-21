@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
+import { FieldInfo } from '@/components/common/field-info'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useUnits } from '@/hooks/use-units'
 import { CHECKPOINT_INTERVAL_OPTIONS, type TripFormValues } from '../schemas'
@@ -11,9 +12,14 @@ export function CheckpointIntervalField() {
 
   return (
     <div className="grid gap-2">
-      <p id={labelId} className="text-sm leading-none font-bold">
-        Checkpoint spacing
-      </p>
+      <div className="flex min-h-5 items-center justify-between gap-2">
+        <p id={labelId} className="text-sm leading-none font-bold">
+          Checkpoint spacing
+        </p>
+        <FieldInfo label="About checkpoint spacing">
+          How often the weather is checked along each route.
+        </FieldInfo>
+      </div>
       <Controller
         control={control}
         name="checkpointIntervalMiles"
@@ -32,9 +38,6 @@ export function CheckpointIntervalField() {
           </ToggleGroup>
         )}
       />
-      <p className="text-[0.8125rem] text-muted-foreground">
-        How often the weather is checked along each route.
-      </p>
     </div>
   )
 }

@@ -9,6 +9,7 @@ import { TripSidebar } from './trip-sidebar'
 interface WorkspaceLayoutProps {
   panelTitle: string
   panel: ReactNode
+  panelActions?: ReactNode
   status: ReactNode
   isPanelHidden: boolean
   children: ReactNode
@@ -17,6 +18,7 @@ interface WorkspaceLayoutProps {
 export function WorkspaceLayout({
   panelTitle,
   panel,
+  panelActions,
   status,
   isPanelHidden,
   children,
@@ -28,18 +30,24 @@ export function WorkspaceLayout({
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <AppHeader
-        navigation={isTablet && <TripDrawer title={panelTitle}>{panel}</TripDrawer>}
+        navigation={
+          isTablet && (
+            <TripDrawer title={panelTitle} actions={panelActions}>
+              {panel}
+            </TripDrawer>
+          )
+        }
         status={status}
       />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {isDesktop && (
-          <TripSidebar title={panelTitle} isHidden={isPanelHidden}>
+          <TripSidebar title={panelTitle} actions={panelActions} isHidden={isPanelHidden}>
             {panel}
           </TripSidebar>
         )}
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</main>
         {!isTabletOrWider && (
-          <MobileSheet title={panelTitle} isHidden={isPanelHidden}>
+          <MobileSheet title={panelTitle} actions={panelActions} isHidden={isPanelHidden}>
             {panel}
           </MobileSheet>
         )}

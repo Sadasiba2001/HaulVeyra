@@ -8,10 +8,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 interface TripDrawerProps {
   title: string
+  actions?: ReactNode
   children: ReactNode
 }
 
-export function TripDrawer({ title, children }: TripDrawerProps) {
+export function TripDrawer({ title, actions, children }: TripDrawerProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   useEffect(
@@ -46,8 +47,9 @@ export function TripDrawer({ title, children }: TripDrawerProps) {
         <TooltipContent>Open trip panel</TooltipContent>
       </Tooltip>
       <SheetContent side="left" className="bg-background" aria-describedby={undefined}>
-        <SheetHeader className="p-5 pb-0">
+        <SheetHeader className="min-h-18 flex-row items-center justify-between gap-3 p-5 pr-16 pb-0">
           <SheetTitle>{title}</SheetTitle>
+          {actions}
         </SheetHeader>
         <div className="flex flex-1 flex-col gap-6 overflow-y-auto p-5 pt-2">{children}</div>
       </SheetContent>

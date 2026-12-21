@@ -7,6 +7,7 @@ import { UnitToggle } from '@/components/common/unit-toggle'
 import { useMapStore } from '@/stores/map-store'
 import { TripSummaryStrip } from '@/features/routes/components/trip-summary-strip'
 import { TripPanel } from '@/features/trip-planner/components/trip-panel'
+import { TripPanelActions } from '@/features/trip-planner/components/trip-panel-actions'
 import { TripPlannerProvider } from '@/features/trip-planner/components/trip-planner-provider'
 
 export function App() {
@@ -17,6 +18,7 @@ export function App() {
       <WorkspaceLayout
         panelTitle="Your trip"
         panel={<TripPanel />}
+        panelActions={<TripPanelActions />}
         status={
           <>
             <TripTitle />

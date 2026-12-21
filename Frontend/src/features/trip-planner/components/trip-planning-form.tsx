@@ -36,36 +36,40 @@ export function TripPlanningForm({ onKeepResults }: TripPlanningFormProps) {
       tabIndex={-1}
       noValidate
       aria-label="Trip details"
-      className="grid gap-5 outline-none"
+      className="grid gap-4 outline-none"
       onSubmit={(event) => {
         event.preventDefault()
         analyze()
       }}
     >
-      <fieldset disabled={isAnalyzing} className="grid min-w-0 gap-5 disabled:opacity-60">
+      <fieldset disabled={isAnalyzing} className="grid min-w-0 gap-4 disabled:opacity-60">
         <LocationFields />
         <DepartureField />
         <CargoWeightField />
         <CheckpointIntervalField />
       </fieldset>
-      {error && !isAnalyzing && <PlanningFeedback error={error} />}
-      {isAnalyzing ? (
-        <AnalysisProgress onCancel={cancel} />
-      ) : (
-        <div className="grid gap-2">
-          {isOutdated && (
-            <p role="status" className="text-sm text-muted-foreground">
-              The map still shows the previous analysis. Analyze routes again to update it.
-            </p>
-          )}
-          <AnalyzeRoutesButton key={retryAt} retryAt={retryAt} />
-          {onKeepResults && (
-            <Button type="button" variant="ghost" onClick={discardChanges}>
-              Discard changes
-            </Button>
-          )}
-        </div>
-      )}
+      <div className="sticky -bottom-5 -mx-5 -mb-5 grid gap-2 border-t bg-background px-5 py-3">
+        {error && !isAnalyzing && <PlanningFeedback error={error} />}
+        {isAnalyzing ? (
+          <AnalysisProgress onCancel={cancel} />
+        ) : (
+          <>
+            {isOutdated && (
+              <p role="status" className="text-[0.8125rem] leading-4 text-muted-foreground">
+                The map still shows the previous analysis.
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {onKeepResults && (
+                <Button type="button" variant="outline" className="flex-1" onClick={discardChanges}>
+                  Discard changes
+                </Button>
+              )}
+              <AnalyzeRoutesButton key={retryAt} retryAt={retryAt} className="flex-1" />
+            </div>
+          </>
+        )}
+      </div>
     </form>
   )
 }

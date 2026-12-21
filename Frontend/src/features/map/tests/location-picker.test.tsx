@@ -150,7 +150,7 @@ describe('location picker', () => {
     dragMarker(/^Origin/, -105, 39.7)
 
     await waitFor(() => expect(getField('Origin')).toHaveValue('Denver, CO'))
-    expect(screen.getByText(/MST \(America\/Denver\)/)).toBeVisible()
+    expect(screen.getByText('Local time in Denver (MST)')).toBeVisible()
     expect(getReverseRequests()).toEqual([{ latitude: 39.7, longitude: -105 }])
     expect(map.easeTo).toHaveBeenCalledTimes(cameraMoves)
     expect(screen.queryByRole('region', { name: 'Moved marker' })).not.toBeInTheDocument()

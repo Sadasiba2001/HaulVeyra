@@ -28,6 +28,8 @@ describe('trip details form', () => {
 
     await userEvent.click(screen.getByLabelText('Cargo weight (lb)'))
     await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'About checkpoint spacing' })).toHaveFocus()
+    await userEvent.tab()
     await userEvent.keyboard('{ArrowRight}{Enter}')
     expect(screen.getByRole('radio', { name: '50 mi' })).toBeChecked()
 
