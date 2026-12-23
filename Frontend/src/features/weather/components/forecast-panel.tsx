@@ -30,7 +30,7 @@ export function ForecastPanel() {
     <section
       aria-label="Forecast time"
       className={cn(
-        'flex shrink-0 flex-col gap-1 border-t bg-card px-4 py-1.5 md:px-6 md:py-2',
+        'flex shrink-0 flex-col gap-1 border-t bg-card px-4 py-1.5 md:px-6 md:py-2 max-md:[@container(max-height:6rem)]:hidden',
         isEditingTrip && 'max-md:hidden',
       )}
     >

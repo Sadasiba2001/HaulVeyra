@@ -34,7 +34,10 @@ export function MapWorkspace() {
   )
 
   return (
-    <section aria-label="Route map" className="flex min-h-0 min-w-0 flex-1 flex-col bg-card">
+    <section
+      aria-label="Route map"
+      className="@container-size flex min-h-0 min-w-0 flex-1 flex-col bg-card"
+    >
       <div className="@container-size relative isolate min-h-0 flex-1 overflow-hidden">
         <ErrorBoundary
           fallback={
