@@ -19,11 +19,11 @@ Checked on 2026-12-23.
 
 ## Provider terms
 
-**Confirm these terms before using the application beyond a demonstration.** The TomTom question below is still open.
+**Check that your plan covers the intended audience, including a public demo.** TomTom account permissions remain unverified.
 
 | Provider | Position |
 |---|---|
-| TomTom | **A public application appears to need a Subscription Plan.** The [terms](https://docs.tomtom.com/legal/terms-and-conditions) of 1 December 2026 allow free access for "Evaluation Use" only, which they define as internal evaluation and testing (clause 2.2). Use in an application for end users needs an accepted Subscription Plan (2.1) and an end user agreement (12). The [FAQ](https://docs.tomtom.com/platform/documentation/status-and-support/faqs) says commercial applications are allowed "even as part of the free evaluation", which does not match. Ask TomTom before wider use |
+| TomTom | The [FAQ](https://docs.tomtom.com/platform/documentation/status-and-support/faqs) mentions building commercial applications during evaluation. Check the [terms](https://docs.tomtom.com/legal/terms-and-conditions) for your specific plan and confirm that you may share a hosted demo with reviewers |
 | Open-Meteo | The free API is for [non-commercial use](https://open-meteo.com/en/terms) only, so no advertising or subscriptions. Credit is required. Limits are 600 calls a minute, 5,000 an hour, 10,000 a day and 300,000 a month |
 | OpenFreeMap | [Public and commercial use](https://openfreemap.org/) is allowed without request limits. Credit is required. There is no availability guarantee, and the service [may stop without notice](https://openfreemap.org/tos/) |
 | Geoapify | The free plan can be used in production within its limits, according to its [pricing page](https://www.geoapify.com/pricing/). Its terms mention some limitations |

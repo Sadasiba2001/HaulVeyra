@@ -8,7 +8,8 @@ The full contract is in [BACKEND_API.md](BACKEND_API.md). This guide explains ho
 
 | Item | Value |
 |---|---|
-| Local base URL | `http://127.0.0.1:8001` for the web application; any free port works |
+| Local Django backend | `http://127.0.0.1:8001` |
+| Local Vite frontend | `http://localhost:5174` by default, with `/api/` forwarded to Django |
 | Prefix | `/api/v1/` |
 | Header for POST requests | `Content-Type: application/json` |
 | Authentication | None |
@@ -126,7 +127,8 @@ Submit from the form's submit handler, not from a React effect. In development, 
 
 | Data | Coordinate order |
 |---|---|
-| Decoded polyline | latitude, longitude |
+| Encoded polyline deltas | latitude first, then longitude |
+| Output of [`decodePolyline`](../Frontend/src/features/map/utils/polyline.ts) | `[longitude, latitude]`, ready for MapLibre |
 | Checkpoints | `latitude` and `longitude` fields |
 | GeoJSON and the timeline `corridor` | longitude, latitude |
 
@@ -177,7 +179,7 @@ Use `corridor` from `POST /weather/timeline/`. It is a GeoJSON `FeatureCollectio
 | `snowfall_in_per_hour` | inches per hour |
 | `risk_levels` | Risk level for this trip's cargo |
 
-**Missing data.** A missing value is `null` and its risk is `unknown`. Leave these points out or draw them in grey, never as zero. `issues` gives the reasons, and `hours[n].coverage_percent` shows how complete each hour is.
+**Missing data.** Leave a missing measurement (`null`) unshaded on its weather layer. For the risk layer, use `risk_levels[n]` from the API. A known hazard can still be Moderate or higher when another measurement is missing. For example, 50 mph wind with 20,000 lb of cargo gives Severe risk even when rain data is missing. See [how incomplete forecasts are handled](RISK_AND_RECOMMENDATION.md#unknown-risk). Check `issues` and `hours[n].coverage_percent` for data gaps.
 
 **Overlapping routes.** Locations shared by several routes appear once, and `route_ids` lists the routes. Draw each feature once, even when several routes are visible. To show only one route, filter by `route_ids`.
 
@@ -334,11 +336,13 @@ export interface Location extends Coordinates {
   country_code: string | null;
   timezone: string | null;
   type: LocationType;
+  match?: 'full' | 'partial' | null;
 }
 
 export interface LocationSearchResult {
   provider: 'geoapify' | 'photon';
   locations: Location[];
+  missing_house_number: string | null;
   attributions: Attribution[];
 }
 

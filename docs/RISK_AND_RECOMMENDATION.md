@@ -126,7 +126,7 @@ This order is required, and it is strict:
 3. Lowest average risk
 4. Shortest travel time
 
-A later value is used only when all earlier ones are equal. There is no combined score. Travel times are compared in seconds, as given by the routing provider. The explanation shows seconds only when both times round to the same minute. If everything is equal, the shorter route wins, and after that the provider's order is kept (our decision).
+A later value is used only when all earlier ones are equal. There is no combined score. The ranking uses the route summary, where the miles at each level are rounded to one decimal place and the average risk to three. Travel times are compared in seconds, as given by the routing provider. The explanation shows seconds only when both times round to the same minute. If everything is equal, the shorter route wins, and after that the provider's order is kept (our decision).
 
 ### Example
 

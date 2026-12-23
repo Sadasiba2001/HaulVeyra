@@ -154,7 +154,7 @@ Open `http://localhost:5174`. If the backend uses another port, change `BACKEND_
 - **Providers:** without a routing provider, trips cannot be planned. Without weather, routes are returned with no recommendation.
 - **Heatmap:** weather is known only at the checkpoints. Colors between them are estimates.
 - **Browser:** the map needs WebGL 2. Without it, the routes and weather are still shown as text.
-- **Licensing:** TomTom's free access is for internal evaluation only, and Open-Meteo's free service is for non-commercial use only. See [Deployment](docs/DEPLOYMENT.md) before wider use.
+- **Licensing:** confirm that your TomTom plan covers a public demo. Open-Meteo's free service is for non-commercial use only. See [provider terms](docs/DEPLOYMENT.md#provider-terms).
 
 ## Project Status
 

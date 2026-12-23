@@ -63,7 +63,7 @@ Server data stays in TanStack Query. The stores hold only what the user has chos
 - **Weather shading:** a custom WebGL 2 layer that colors a band along each route. Where bands overlap, colors are averaged and never added, so nearby checkpoints do not look like worse weather.
 - **Missing weather:** left unshaded.
 - **Forecast slider:** all 49 hours are loaded once. Moving the slider only changes colors.
-- **Loading:** the map code is about 1 MB (277 KB compressed), plus a 507 KB worker. It is loaded separately from the rest of the page.
+- **Loading:** the MapLibre bundle loads separately from the rest of the page. It is about 1 MB (about 265 KB with gzip), plus a 507 KB worker.
 
 ## Choosing a location
 

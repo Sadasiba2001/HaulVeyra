@@ -579,7 +579,7 @@ curl -X POST http://127.0.0.1:8001/api/v1/weather/timeline/ \
 - `hours` has 49 entries, for offsets 0 to 48. Every weather and risk list also has 49 values, in the same order.
 - `geometry` is the sampled location, rounded to 0.01 degrees. `forecast_grid_position` is the weather model's grid point that supplied the values. It is `null` when no forecast was loaded.
 - Locations shared by several routes appear once, with all their route and checkpoint IDs.
-- Missing values are `null` and their risk is `unknown`. `issues` gives the reasons.
+- Missing measurements are `null`. If wind, rain or snowfall is missing, the risk is the highest known level when that is Moderate or higher, and `unknown` otherwise. Gusts do not affect the risk. `issues` explains the gaps at that location.
 - Weather failures return 200 with lower `coverage_percent`.
 
 Status codes: 200, 400, 413, 415, 429.

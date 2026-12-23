@@ -236,7 +236,7 @@ The three quotas match the limits of Open-Meteo's free API. Do not raise them wi
 
 | Variable | Purpose | Required | Default | Format |
 |---|---|---|---|---|
-| `GEOCODING_RATE_LIMIT` | Autocomplete requests per client | No | `60/minute` | Rate |
+| `GEOCODING_RATE_LIMIT` | Shared limit per client for autocomplete and reverse geocoding | No | `60/minute` | Rate |
 | `ROUTING_RATE_LIMIT` | Route requests per client | No | `10/minute` | Rate |
 | `WEATHER_TIMELINE_RATE_LIMIT` | Timeline requests per client | No | `20/minute` | Rate |
 | `TRIP_PLANNING_RATE_LIMIT` | Trip requests per client | No | `5/minute` | Rate |
