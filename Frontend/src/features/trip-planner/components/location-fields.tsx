@@ -18,7 +18,7 @@ export function LocationFields() {
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="relative grid gap-4 max-md:gap-0 max-md:rounded-2xl max-md:border max-md:bg-card max-md:pr-13 max-md:before:absolute max-md:before:top-10 max-md:before:left-[1.344rem] max-md:before:h-6 max-md:before:border-l-2 max-md:before:border-dotted max-md:before:border-muted-foreground/60">
       <LocationAutocomplete
         end="origin"
         label="Origin"
@@ -32,12 +32,12 @@ export function LocationFields() {
             type="button"
             variant="ghost"
             aria-label="Swap origin and destination"
-            className="relative -my-1 -mr-2 h-7 gap-1.5 px-2 text-muted-foreground after:absolute after:inset-x-0 after:-inset-y-2 hover:text-foreground"
+            className="relative -my-1 -mr-2 h-7 gap-1.5 px-2 text-muted-foreground after:absolute after:inset-x-0 after:-inset-y-2 hover:text-foreground max-md:absolute max-md:top-1/2 max-md:right-1.5 max-md:m-0 max-md:size-11 max-md:-translate-y-1/2 max-md:rounded-full max-md:border-border max-md:bg-background max-md:after:hidden"
             disabled={!origin.field.value && !destination.field.value}
             onClick={swapLocations}
           >
             <ArrowUpDown />
-            Swap
+            <span className="hidden md:inline">Swap</span>
           </Button>
         }
         onChange={changeFromSearch('origin')}

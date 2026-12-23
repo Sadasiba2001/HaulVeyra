@@ -1,5 +1,4 @@
 import { RefreshCw } from 'lucide-react'
-import { RiskLegend } from '@/components/common/risk-legend'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { RouteComparison } from '@/features/routes/components/route-comparison'
@@ -23,12 +22,7 @@ export function TripPanel() {
   }
 
   if (!analysis || isPlanning) {
-    return (
-      <>
-        <TripPlanningForm onKeepResults={analysis && closeEditor} />
-        <RiskLegend className="border-t pt-5 md:hidden" />
-      </>
-    )
+    return <TripPlanningForm onKeepResults={analysis && closeEditor} />
   }
 
   return (

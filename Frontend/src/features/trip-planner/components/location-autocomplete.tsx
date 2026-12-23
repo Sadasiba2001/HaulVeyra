@@ -5,7 +5,9 @@ import { IconButton } from '@/components/common/icon-button'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { TABLET_QUERY } from '@/config/breakpoints'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { formatAddress } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useLocationPickerStore } from '@/stores/location-picker-store'
@@ -44,6 +46,7 @@ export function LocationAutocomplete({
   onChange,
   onBlur,
 }: LocationAutocompleteProps) {
+  const isPhone = !useMediaQuery(TABLET_QUERY)
   const [draft, setDraft] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -93,17 +96,29 @@ export function LocationAutocomplete({
   }
 
   return (
-    <div className="grid gap-2">
-      <div className="flex min-h-5 items-center justify-between gap-2">
-        <Label htmlFor={inputId}>{label}</Label>
+    <div className="grid min-w-0 gap-2 max-md:gap-0">
+      <div className="flex min-h-5 items-center justify-between gap-2 max-md:contents">
+        <Label className="max-md:sr-only" htmlFor={inputId}>
+          {label}
+        </Label>
         {labelAction}
       </div>
       <Popover open={isExpanded} onOpenChange={setIsOpen}>
         <PopoverAnchor asChild>
-          <div ref={anchorRef} className="relative">
+          <div
+            ref={anchorRef}
+            className={cn(
+              'relative',
+              end === 'origin' &&
+                'max-md:after:absolute max-md:after:inset-x-0 max-md:after:bottom-0 max-md:after:mr-2 max-md:after:ml-11 max-md:after:border-b max-md:after:border-border',
+            )}
+          >
             <Icon
               aria-hidden="true"
-              className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground"
+              className={cn(
+                'pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground max-md:top-4 max-md:size-5',
+                end === 'destination' && 'max-md:text-accent-text',
+              )}
             />
             <Input
               id={inputId}
@@ -112,8 +127,13 @@ export function LocationAutocomplete({
               autoComplete="off"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="Place or coordinates"
-              className={cn('truncate pl-9', text ? 'pr-27' : 'pr-19')}
+              placeholder={isPhone ? label : 'Place or coordinates'}
+              className={cn(
+                'truncate pl-9',
+                text ? 'pr-27' : 'pr-19',
+                'max-md:h-13 max-md:rounded-xl max-md:border-transparent max-md:bg-transparent max-md:pl-11 max-md:aria-invalid:border-destructive',
+                text ? 'max-md:pr-22' : 'max-md:pr-12',
+              )}
               value={text}
               aria-autocomplete="list"
               aria-expanded={isExpanded}
@@ -135,26 +155,37 @@ export function LocationAutocomplete({
                   variant="ghost"
                   size="icon"
                   aria-label={`Clear ${label.toLowerCase()}`}
-                  className={ACTION_CLASS_NAME}
+                  className={cn(ACTION_CLASS_NAME, 'max-md:size-11')}
                   onMouseDown={(event) => event.preventDefault()}
                   onClick={() => changeText('')}
                 >
                   <X />
                 </Button>
               )}
-              <IconButton
-                label={`Use my location as the ${end}`}
-                icon={LocateFixed}
-                aria-busy={isLocating}
-                className={cn(ACTION_CLASS_NAME, isLocating && 'animate-pulse')}
-                onClick={locate}
-              />
-              <IconButton
-                label={`Choose the ${end} on the map`}
-                icon={MapPinned}
-                className={ACTION_CLASS_NAME}
-                onClick={() => startPicking(end)}
-              />
+              {isPhone ? (
+                <LocationOptions
+                  label={label}
+                  isLocating={isLocating}
+                  onLocate={locate}
+                  onPick={() => startPicking(end)}
+                />
+              ) : (
+                <>
+                  <IconButton
+                    label={`Use my location as the ${end}`}
+                    icon={LocateFixed}
+                    aria-busy={isLocating}
+                    className={cn(ACTION_CLASS_NAME, isLocating && 'animate-pulse')}
+                    onClick={locate}
+                  />
+                  <IconButton
+                    label={`Choose the ${end} on the map`}
+                    icon={MapPinned}
+                    className={ACTION_CLASS_NAME}
+                    onClick={() => startPicking(end)}
+                  />
+                </>
+              )}
             </div>
           </div>
         </PopoverAnchor>
@@ -184,7 +215,59 @@ export function LocationAutocomplete({
           />
         </PopoverContent>
       </Popover>
-      <FieldMessage id={messageId} error={error} hint={value ? undefined : locationProblem} />
+      <div className="contents max-md:[&>p]:px-3 max-md:[&>p]:pb-2">
+        <FieldMessage id={messageId} error={error} hint={value ? undefined : locationProblem} />
+      </div>
     </div>
+  )
+}
+
+interface LocationOptionsProps {
+  label: string
+  isLocating: boolean
+  onLocate: () => void
+  onPick: () => void
+}
+function LocationOptions({ label, isLocating, onLocate, onPick }: LocationOptionsProps) {
+  const [showOptions, setShowOptions] = useState(false)
+  return (
+    <Popover open={showOptions} onOpenChange={setShowOptions}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={`${label} location options`}
+          aria-busy={isLocating}
+          className="text-muted-foreground"
+        >
+          <MapPinned className={cn('size-4.5', isLocating && 'animate-pulse')} />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-56 gap-0 p-1" aria-label={`${label} options`}>
+        <Button
+          type="button"
+          variant="ghost"
+          className="justify-start"
+          onClick={() => {
+            setShowOptions(false)
+            onLocate()
+          }}
+        >
+          <LocateFixed /> Use my location
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          className="justify-start"
+          onClick={() => {
+            setShowOptions(false)
+            onPick()
+          }}
+        >
+          <MapPinned /> Choose on map
+        </Button>
+      </PopoverContent>
+    </Popover>
   )
 }

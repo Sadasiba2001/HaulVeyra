@@ -59,7 +59,7 @@ function TripSurface({ map, analysis, palette }: TripSurfaceProps) {
     <>
       <div className="flex min-h-0 items-start justify-between gap-2">
         <div className="grid min-w-0 gap-2">
-          <WeatherLayerSelector className="pointer-events-auto w-fit" />
+          <WeatherLayerSelector className="pointer-events-auto w-fit max-md:[@container(max-height:14rem)]:hidden" />
           {isOutdated && (
             <MapNotice>Trip changed. Analyze routes again to update this result.</MapNotice>
           )}

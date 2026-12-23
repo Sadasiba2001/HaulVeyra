@@ -48,7 +48,7 @@ export function DepartureField() {
     <div className="grid gap-4">
       {origin?.needsTimeZoneChoice && <TimeZoneField origin={origin} />}
       <div className="grid gap-1.5">
-        <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-3">
+        <div className="grid grid-cols-[minmax(0,42%)_minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,1fr)_8.5rem]">
           <div className="grid gap-2">
             <Label htmlFor={dateId} className="min-h-5">
               Departure date
@@ -69,7 +69,7 @@ export function DepartureField() {
                   <SelectTrigger
                     id={dateId}
                     ref={field.ref}
-                    className="justify-start [&>svg:last-child]:hidden"
+                    className="justify-start max-[360px]:text-sm max-md:px-2 max-[390px]:[&>svg]:hidden [&>svg:last-child]:hidden"
                     aria-invalid={Boolean(dateError)}
                     aria-describedby={messageId}
                   >
@@ -97,13 +97,13 @@ export function DepartureField() {
             <div className="relative">
               <Clock
                 aria-hidden="true"
-                className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground"
+                className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground max-[360px]:hidden"
               />
               <Input
                 id={timeId}
                 type="time"
                 readOnly={!timeZone}
-                className="pl-9 read-only:opacity-50"
+                className="pl-9 read-only:opacity-50 max-[360px]:px-1.5"
                 aria-label="Departure time"
                 aria-invalid={Boolean(timeError)}
                 aria-describedby={messageId}

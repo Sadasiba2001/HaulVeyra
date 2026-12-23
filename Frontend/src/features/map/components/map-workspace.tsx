@@ -54,7 +54,7 @@ export function MapWorkspace() {
           </Suspense>
         </ErrorBoundary>
         {!hasAnalysis && !isPickerOpen && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-9 hidden justify-center px-4 [@container(min-height:12rem)]:flex">
+          <div className="pointer-events-none absolute inset-x-0 bottom-9 hidden justify-center px-4 md:[@container(min-height:12rem)]:flex">
             <div className="rounded-xl border bg-background px-5 py-4">
               <EmptyState {...NO_TRIP} />
             </div>
@@ -63,7 +63,7 @@ export function MapWorkspace() {
         <AttributionList
           label="Map credits"
           attributions={MAP_ATTRIBUTIONS}
-          className="absolute right-0 bottom-0 flex-nowrap gap-x-2 bg-background px-2 whitespace-nowrap"
+          className="absolute right-0 bottom-0 max-w-full justify-end gap-x-2 bg-background/90 px-2 text-[0.6875rem] md:flex-nowrap md:bg-background md:text-xs"
         />
         <CheckpointPanel />
       </div>

@@ -19,7 +19,7 @@ export function WeatherLayerSelector({ className }: { className?: string }) {
         if (layer) setWeatherLayer(layer.id)
         else toggleOption('isWeatherVisible')
       }}
-      className={cn('w-auto bg-background', className)}
+      className={cn('w-auto bg-background max-[390px]:gap-0', className)}
     >
       {WEATHER_LAYERS.map(({ id, label, description, Icon }) => (
         <ToggleGroupItem
@@ -29,7 +29,7 @@ export function WeatherLayerSelector({ className }: { className?: string }) {
           className="group flex-auto gap-2 px-3"
         >
           <Icon aria-hidden="true" className="size-4 shrink-0" />
-          <span className="sr-only group-data-[state=on]:not-sr-only @2xl:not-sr-only">
+          <span className="sr-only min-[390px]:group-data-[state=on]:not-sr-only @2xl:not-sr-only">
             {label}
           </span>
         </ToggleGroupItem>

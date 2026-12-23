@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils'
+import { useWorkspaceStore } from '@/stores/workspace-store'
 import { RefreshCw } from 'lucide-react'
 import { LoadingState } from '@/components/common/loading-state'
 import { Button } from '@/components/ui/button'
@@ -18,6 +20,7 @@ const MODES: { id: ForecastMode; label: string; description: string }[] = [
 ]
 
 export function ForecastPanel() {
+  const isEditingTrip = useWorkspaceStore((state) => state.isEditingTrip)
   const mode = useMapStore((state) => state.forecastMode)
   const setForecastMode = useMapStore((state) => state.setForecastMode)
   const timeline = useWeatherTimeline()
@@ -26,7 +29,10 @@ export function ForecastPanel() {
   return (
     <section
       aria-label="Forecast time"
-      className="flex shrink-0 flex-col gap-1 border-t bg-card px-4 py-1.5 md:px-6 md:py-2"
+      className={cn(
+        'flex shrink-0 flex-col gap-1 border-t bg-card px-4 py-1.5 md:px-6 md:py-2',
+        isEditingTrip && 'max-md:hidden',
+      )}
     >
       <div className="flex items-center gap-4">
         <ToggleGroup

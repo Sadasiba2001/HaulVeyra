@@ -13,7 +13,7 @@ interface Drag {
 }
 
 interface SheetDragOptions<SnapPoint extends string> {
-  getHeights: (availableHeight: number) => Record<SnapPoint, number>
+  getHeights: (availableHeight: number, startHeight: number) => Partial<Record<SnapPoint, number>>
   onSnap: (snapPoint: SnapPoint) => void
 }
 
@@ -25,8 +25,8 @@ export function useSheetDrag<SnapPoint extends string>({
   const dragRef = useRef<Drag | null>(null)
   const [height, setHeight] = useState<number | null>(null)
 
-  const readHeights = () => {
-    const heights = getHeights(sheetRef.current?.parentElement?.clientHeight ?? 0)
+  const readHeights = (startHeight: number) => {
+    const heights = getHeights(sheetRef.current?.parentElement?.clientHeight ?? 0, startHeight)
     return Object.entries(heights) as [SnapPoint, number][]
   }
 
@@ -53,7 +53,7 @@ export function useSheetDrag<SnapPoint extends string>({
     drag.lastY = event.clientY
     drag.lastTime = event.timeStamp
 
-    const limits = readHeights().map(([, limit]) => limit)
+    const limits = readHeights(drag.startHeight).map(([, limit]) => limit)
     setHeight(
       Math.min(Math.max(...limits), Math.max(Math.min(...limits), drag.startHeight + distance)),
     )
@@ -66,7 +66,7 @@ export function useSheetDrag<SnapPoint extends string>({
 
     const isFlick = Math.abs(drag.speed) > FLICK_SPEED_PX_PER_MS
     const target = height + (isFlick ? drag.speed * FLICK_REACH_MS : 0)
-    const [nearest] = readHeights().sort(
+    const [nearest] = readHeights(drag.startHeight).sort(
       ([, first], [, second]) => Math.abs(first - target) - Math.abs(second - target),
     )
     setHeight(null)

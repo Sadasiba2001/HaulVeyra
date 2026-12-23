@@ -20,7 +20,9 @@ export function MapControls({ map, tripBounds }: MapControlsProps) {
 
   return (
     <div className="pointer-events-auto relative flex shrink-0 flex-col gap-2 [@container(max-height:19rem)]:flex-row-reverse [@container(max-height:19rem)]:items-start">
-      <div className={`${GROUP_CLASS_NAME} [@container(max-height:19rem)]:hidden`}>
+      <div
+        className={`${GROUP_CLASS_NAME} ${isExpanded ? '' : 'max-md:hidden'} [@container(max-height:19rem)]:hidden`}
+      >
         <IconButton label="Zoom in" icon={Plus} tooltipSide="left" onClick={() => zoomBy(map, 1)} />
         <IconButton
           label="Zoom out"
@@ -29,7 +31,7 @@ export function MapControls({ map, tripBounds }: MapControlsProps) {
           onClick={() => zoomBy(map, -1)}
         />
       </div>
-      <div className={GROUP_CLASS_NAME}>
+      <div className={`${GROUP_CLASS_NAME} [@container(max-height:14rem)]:flex-row`}>
         {tripBounds && (
           <>
             <IconButton

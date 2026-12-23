@@ -23,9 +23,15 @@ export function CountrySelect() {
         Country
       </Label>
       <Select value={country} onValueChange={(code: CountryCode) => changeCountry(code)}>
-        <SelectTrigger id={triggerId} className="w-auto">
+        <SelectTrigger
+          id={triggerId}
+          className="w-auto max-md:gap-1.5 max-md:border-transparent max-md:bg-transparent max-md:px-1.5 max-md:text-sm max-md:text-muted-foreground max-md:[&>svg:last-child]:hidden"
+        >
           <Globe aria-hidden="true" className="size-4 text-muted-foreground" />
-          <SelectValue />
+          <SelectValue>
+            <span className="hidden min-[360px]:inline">{COUNTRIES[country].name}</span>
+            <span className="min-[360px]:hidden">{country}</span>
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {COUNTRY_CODES.map((code) => (

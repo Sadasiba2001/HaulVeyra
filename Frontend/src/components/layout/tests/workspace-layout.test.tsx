@@ -6,7 +6,9 @@ import { useWorkspaceStore } from '@/stores/workspace-store'
 import { setViewportWidth } from '@/test/viewport'
 import { WorkspaceLayout } from '../workspace-layout'
 
-function renderLayout(width: number) {
+function renderLayout(width: number, results = false) {
+  useWorkspaceStore.setState(useWorkspaceStore.getInitialState(), true)
+  if (results) useWorkspaceStore.getState().showResults('route-1')
   setViewportWidth(width)
   render(
     <TooltipProvider>
@@ -43,15 +45,30 @@ describe('WorkspaceLayout', () => {
     expect(screen.getByRole('button', { name: 'Open trip panel' })).toHaveFocus()
   })
 
-  it('moves the mobile sheet between its three sizes from the keyboard', async () => {
+  it('opens the full form and uses one keyboard control to toggle it', async () => {
     renderLayout(390)
+    const sheet = screen.getByRole('region', { name: 'Your trip' })
+    expect(sheet).toHaveAttribute('data-snap-point', 'expanded')
+    const toggle = screen.getByRole('button', { name: 'Collapse trip panel' })
+    expect(screen.queryByRole('button', { name: 'Expand trip panel' })).toBeNull()
+    toggle.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(sheet).toHaveAttribute('data-snap-point', 'compact')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.keyboard('{Enter}')
+    expect(sheet).toHaveAttribute('data-snap-point', 'expanded')
+    expect(toggle).toHaveFocus()
+  })
+
+  it('moves the mobile sheet between its three sizes from the keyboard', async () => {
+    renderLayout(390, true)
     const sheet = screen.getByRole('region', { name: 'Your trip' })
     expect(sheet).toHaveAttribute('data-snap-point', 'half')
 
     await userEvent.tab()
     await userEvent.keyboard('{Enter}')
     expect(sheet).toHaveAttribute('data-snap-point', 'compact')
-    expect(screen.queryByText('Panel content')).not.toBeInTheDocument()
+    expect(screen.getByText('Panel content')).not.toBeVisible()
 
     await userEvent.tab()
     await userEvent.keyboard('{Enter}{Enter}{Enter}')
@@ -64,7 +81,7 @@ describe('WorkspaceLayout', () => {
     ['down', [600, 800, 990], 'compact'],
     ['a little', [600, 598, 597], 'half'],
   ])('snaps after dragging the mobile sheet %s', (_, [start, middle, end], snapPoint) => {
-    renderLayout(390)
+    renderLayout(390, true)
     const sheet = screen.getByRole('region', { name: 'Your trip' })
     Object.defineProperty(sheet, 'offsetHeight', { value: 500 })
     Object.defineProperty(sheet.parentElement, 'clientHeight', { value: 1000 })

@@ -29,7 +29,10 @@ export function TripSummaryStrip() {
   return (
     <section
       aria-label="Selected route summary"
-      className="shrink-0 bg-primary px-4 py-3 text-primary-foreground md:px-6 md:py-4 short:hidden"
+      className={cn(
+        'shrink-0 bg-primary px-4 py-3 text-primary-foreground md:px-6 md:py-4 short:hidden',
+        isEditingTrip && 'max-md:hidden',
+      )}
     >
       {isEditingTrip && (
         <p className="mb-2 text-sm font-bold">

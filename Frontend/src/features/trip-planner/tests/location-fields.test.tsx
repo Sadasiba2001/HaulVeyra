@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/react'
+import { setViewportWidth } from '@/test/viewport'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -36,6 +37,20 @@ describe('LocationFields', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-21T12:00:00Z') })
     return () => vi.useRealTimers()
+  })
+
+  it('makes room for mobile map picking and restores the draft on cancel', async () => {
+    setViewportWidth(390)
+    renderApp()
+    const panel = screen.getByRole('region', { name: 'Your trip' })
+    await userEvent.type(getDestination(), 'De')
+    await userEvent.click(screen.getByRole('button', { name: 'Origin location options' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Choose on map' }))
+    expect(useLocationPickerStore.getState().pickingEnd).toBe('origin')
+    expect(panel).toHaveAttribute('data-snap-point', 'compact')
+    act(() => useLocationPickerStore.getState().close())
+    expect(panel).toHaveAttribute('data-snap-point', 'expanded')
+    expect(getDestination()).toHaveValue('De')
   })
 
   it('searches only from three characters and once per pause in typing', async () => {

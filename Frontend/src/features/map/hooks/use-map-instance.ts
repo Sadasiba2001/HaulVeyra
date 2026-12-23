@@ -1,3 +1,4 @@
+import { TABLET_QUERY } from '@/config/breakpoints'
 import { useCallback, useState } from 'react'
 import { Map as MapInstance, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
@@ -19,7 +20,7 @@ function createMap(container: HTMLElement): MapInstance {
     container,
     style: createMapStyle(palette),
     bounds: COUNTRIES[usePreferencesStore.getState().country].mapBounds,
-    fitBoundsOptions: { padding: 24 },
+    fitBoundsOptions: { padding: window.matchMedia(TABLET_QUERY).matches ? 24 : 8 },
     maxZoom: MAXIMUM_ZOOM,
     maxPitch: 0,
     dragRotate: false,
