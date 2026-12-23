@@ -14,7 +14,7 @@ Last checked on 2026-12-23, with Python 3.13 and Node.js on Windows.
 
 | Check | Result |
 |---|---|
-| `npm test` | 263 tests, all passing. See [Dates and time limits](#dates-and-time-limits) |
+| `npm test` | 265 tests, all passing. See [Dates and time limits](#dates-and-time-limits) |
 | `npm run typecheck`, `npm run lint`, `npm run format:check` | No issues |
 | `npm run build` | Passes, with a warning that the separate map file is larger than 500 KB |
 | `npm audit` | No known vulnerabilities |
@@ -93,13 +93,13 @@ The tests use Vitest and React Testing Library, and act like a user: they type, 
 
 | Location in `Frontend/src/` | Tests | What they cover |
 |---|---|---|
-| `features/trip-planner` | 75 | Form, validation, search by country, match labels, coordinates, units, time zones, planning errors |
+| `features/trip-planner` | 76 | Form, validation, search by country, match labels, coordinates, units, time zones, planning errors |
 | `features/map` | 54 | Route decoding, map data, weather shading, selection, choosing points, dragging markers, device position, map failures |
 | `lib` | 48 | API client, errors, unit conversions and formatting |
 | `features/weather` | 25 | Slider, playback, missing hours, one request for each trip |
 | `features/routes` | 17 | Comparison, recommendation and checkpoint details |
 | `config` | 15 | Environment and risk levels |
-| `components` | 21 | Layout, phone sheet, themes and shared components |
+| `components` | 22 | Layout, phone sheet, themes and shared components |
 | `app`, `features/connection` | 8 | Request retries and backend status |
 
 ### Dates and time limits
