@@ -33,9 +33,10 @@ export function getRouteStanding(
 export function findFastestRouteIds(routes: RankedRoute[]): Set<string> {
   if (routes.length < 2) return new Set()
 
-  const toMinutes = (route: RankedRoute) => Math.round(route.duration_seconds / 60)
-  const shortestMinutes = Math.min(...routes.map(toMinutes))
-  return new Set(routes.filter((route) => toMinutes(route) === shortestMinutes).map(({ id }) => id))
+  const shortestSeconds = Math.min(...routes.map((route) => route.duration_seconds))
+  return new Set(
+    routes.filter((route) => route.duration_seconds === shortestSeconds).map(({ id }) => id),
+  )
 }
 
 export function getArrivalTimeZone(

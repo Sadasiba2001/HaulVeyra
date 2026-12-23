@@ -35,9 +35,7 @@ describe('trip planning errors', () => {
     expect(screen.getByRole('button', { name: 'Analyze again in 30 s' })).toBeDisabled()
 
     vi.setSystemTime(Date.now() + 31_000)
-    expect(
-      await screen.findByRole('button', { name: 'Analyze routes' }, { timeout: 2000 }),
-    ).toBeEnabled()
+    expect(await screen.findByRole('button', { name: 'Analyze routes' })).toBeEnabled()
   })
 
   it.each([

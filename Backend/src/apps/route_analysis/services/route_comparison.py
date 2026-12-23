@@ -124,9 +124,10 @@ def compare_values(route: AnalyzedRoute, other: AnalyzedRoute) -> str:
     criterion = find_deciding_criterion(route, other)
     if criterion is None:
         return ': both are equal on every criterion, so the provider order was kept.'
-    value, other_value = (
-        criterion.format_value(criterion.get_value(item)) for item in (route, other)
-    )
+    values = [criterion.get_value(item) for item in (route, other)]
+    value, other_value = map(criterion.format_value, values)
+    if value == other_value and criterion.format_exact_value:
+        value, other_value = map(criterion.format_exact_value, values)
     return f' on {criterion.label}: {value} compared with {other_value}.'
 
 

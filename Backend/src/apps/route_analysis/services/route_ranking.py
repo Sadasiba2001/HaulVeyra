@@ -17,19 +17,22 @@ class RankingCriterion:
     label: str
     get_value: Callable[[AnalyzedRoute], float]
     format_value: Callable[[float], str]
+    format_exact_value: Callable[[float], str] | None = None
 
 
 def format_miles(miles: float) -> str:
     return f'{miles:,.1f} miles'
 
 
-def get_duration_minutes(route: AnalyzedRoute) -> int:
-    return round(route.assessment.route.duration_seconds / 60)
+def format_duration(total_seconds: float) -> str:
+    hours, minutes = divmod(round(total_seconds / 60), 60)
+    return f'{hours} h {minutes} min'
 
 
-def format_duration(total_minutes: float) -> str:
+def format_exact_duration(total_seconds: float) -> str:
+    total_minutes, seconds = divmod(round(total_seconds, 1), 60)
     hours, minutes = divmod(total_minutes, 60)
-    return f'{hours:.0f} h {minutes:.0f} min'
+    return f'{hours:.0f} h {minutes:.0f} min {round(seconds, 1):g} s'
 
 
 def get_average_risk(route: AnalyzedRoute) -> float:
@@ -49,7 +52,12 @@ RANKING_CRITERIA = (
         format_miles,
     ),
     RankingCriterion('average risk score', get_average_risk, '{:.3f}'.format),
-    RankingCriterion('travel time', get_duration_minutes, format_duration),
+    RankingCriterion(
+        'travel time',
+        lambda route: route.assessment.route.duration_seconds,
+        format_duration,
+        format_exact_duration,
+    ),
     RankingCriterion(
         'total distance', lambda route: route.assessment.route.distance_miles, format_miles
     ),

@@ -1,12 +1,12 @@
 # Testing
 
-Last checked on 2026-12-22, with Python 3.13 and Node.js on Windows.
+Last checked on 2026-12-23, with Python 3.13 and Node.js on Windows.
 
 **Backend**
 
 | Check | Result |
 |---|---|
-| `python manage.py test` | 323 tests, all passing |
+| `python manage.py test` | 324 tests, all passing |
 | `python manage.py check` | No issues |
 | `python manage.py makemigrations --check --dry-run` | No changes detected |
 
@@ -14,7 +14,7 @@ Last checked on 2026-12-22, with Python 3.13 and Node.js on Windows.
 
 | Check | Result |
 |---|---|
-| `npm test` | 261 tests, all passing. Two map tests sometimes fail on timing in a full run; see [Known test issues](#known-test-issues) |
+| `npm test` | 263 tests, all passing. See [Dates and time limits](#dates-and-time-limits) |
 | `npm run typecheck`, `npm run lint`, `npm run format:check` | No issues |
 | `npm run build` | Passes, with a warning that the separate map file is larger than 500 KB |
 | `npm audit` | No known vulnerabilities |
@@ -46,7 +46,7 @@ Each app keeps its tests in a `tests/` folder. `factories.py` files build test d
 | `src/apps/geocoding` | 49 | Search by country, order of results, nearby results, match labels, house numbers, address of a point, fallback, provider responses, API |
 | `src/apps/health` | 3 | Health endpoint |
 | `src/apps/risk` | 14 | Thresholds, cargo rules, missing values |
-| `src/apps/route_analysis` | 25 | Miles, average risk, ranking, recommendation |
+| `src/apps/route_analysis` | 26 | Miles, average risk, ranking, recommendation |
 | `src/apps/routing` | 46 | Providers, countries, distinct routes, extra route search, credit text, API |
 | `src/apps/trip_planning` | 39 | Whole workflow, timeline, token, API |
 | `src/apps/weather` | 34 | Forecast selection, cache, quota, provider responses |
@@ -71,7 +71,7 @@ The TomTom, Valhalla, Geoapify, Photon and Open-Meteo tests use sample payloads.
 |---|---|
 | Limits of each wind, rain and snow level, with values just below them | `risk/tests/test_risk_engine.py` |
 | Exactly 30,000 and 40,000 lb, and just above | `risk/tests/test_risk_engine.py` |
-| Each ranking step wins over the steps after it | `route_analysis/tests/test_route_comparison.py` |
+| Each ranking step wins over the steps after it; travel time is compared in seconds | `route_analysis/tests/test_route_comparison.py` |
 | Incomplete, provisional and missing recommendations | `route_analysis/tests/test_route_comparison.py` |
 | Offsets 0 to 48, missing hours, shared locations, no repeated weather requests | `trip_planning/tests/test_weather_timeline_*.py` |
 | Changed, expired and foreign tokens | `trip_planning/tests/test_weather_timeline_api.py` |
@@ -97,14 +97,15 @@ The tests use Vitest and React Testing Library, and act like a user: they type, 
 | `features/map` | 54 | Route decoding, map data, weather shading, selection, choosing points, dragging markers, device position, map failures |
 | `lib` | 48 | API client, errors, unit conversions and formatting |
 | `features/weather` | 25 | Slider, playback, missing hours, one request for each trip |
-| `features/routes` | 15 | Comparison, recommendation and checkpoint details |
+| `features/routes` | 17 | Comparison, recommendation and checkpoint details |
 | `config` | 15 | Environment and risk levels |
 | `components` | 21 | Layout, phone sheet, themes and shared components |
 | `app`, `features/connection` | 8 | Request retries and backend status |
 
-### Known test issues
+### Dates and time limits
 
-In a full `npm test` run, "sets both ends from clicks on the empty map" and "keeps one map through selection, layer, hour and theme changes" sometimes fail because a popup or map appears too late. Both pass when their files run alone, and the earlier commit `ae1e31a` fails the same way, so the cause is test timing, not a recent change.
+- `src/test/setup.ts` sets the date to 2026-12-21 for every test, so results do not depend on the day they run. The full suite also passes with the system date moved 400 days ahead.
+- Some tests of the whole application are slow on a busy computer and used to fail on timing. They now have up to 20 seconds, and 5 seconds for an element to appear.
 
 ## Browser checks
 
@@ -235,8 +236,7 @@ Plan a trip in the web application, or start the server and follow [Testing with
 
 - Redis with a real server. The settings and quota logic are tested with an in-memory cache.
 - Several server processes
-- A production WSGI or ASGI server
-- A real reverse proxy or TLS certificate
+- The hosted application beyond its health check and one Chicago-Indianapolis trip
 - Linux and macOS
 - Safari, real phones and tablets, and screen readers
 - A real GPS position. The device position was simulated

@@ -131,7 +131,7 @@ To try the production build, run `npm run build` and then `npm run preview`.
 ## Testing with Postman
 
 1. Choose **Import** and paste a cURL command from [BACKEND_API.md](BACKEND_API.md). Change the port if needed.
-2. Change `departure_time` to a time within the next 10 days, and keep the UTC offset.
+2. Postman does not fill in `$DEPARTURE_TIME`. Replace it, and the quotes around it, with one quoted time within the next 10 days that has a UTC offset.
 3. Send the trip planning request. Allow at least 60 seconds for a response in the Postman settings.
 4. Copy `data.timeline_token` from the response into the timeline request.
 
@@ -264,6 +264,6 @@ The three quotas match the limits of Open-Meteo's free API. Do not raise them wi
 | The page says the map cannot be shown | The browser has no WebGL 2. Turn on hardware acceleration, or use another browser |
 | `external_service_error` (502) on every search or trip | A provider rejected the request. Check your API keys |
 | `Request was throttled` (429) | Wait for the time in `Retry-After` |
-| `Departure time must not be in the past` | Update the date in the example request |
+| `Departure time must not be in the past` | Set `DEPARTURE_TIME` again, or enter a later time |
 | 301 redirect, or an error about a slash | Add the slash at the end of the URL |
 | Risk is `unknown` with `quota_exhausted` | Wait a minute and try again, or use a longer interval |

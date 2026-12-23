@@ -36,6 +36,25 @@ describe('route comparison', () => {
     expect(screen.queryAllByText('Fastest')).toHaveLength(count > 1 ? 1 : 0)
   })
 
+  it('marks only the fastest route when times differ by seconds', async () => {
+    const routes = [
+      buildRoute(1, { duration_seconds: 7220 }),
+      buildRoute(2, { duration_seconds: 7190 }),
+    ]
+    await renderAnalyzedTrip(buildPlan({ routes }))
+    expect(within(getCard('01')).queryByText('Fastest')).not.toBeInTheDocument()
+    expect(within(getCard('02')).getByText('Fastest')).toBeVisible()
+  })
+
+  it('marks every route that shares the shortest time', async () => {
+    const routes = [7200, 7200, 7201].map((duration_seconds, index) =>
+      buildRoute(index + 1, { duration_seconds }),
+    )
+    await renderAnalyzedTrip(buildPlan({ routes }))
+    expect(screen.getAllByText('Fastest')).toHaveLength(2)
+    expect(within(getCard('03')).queryByText('Fastest')).not.toBeInTheDocument()
+  })
+
   it('changes the selection and strip without a request or a new recommendation', async () => {
     const app = await renderAnalyzedTrip(buildPlan())
     const callsBefore = app.getAllCalls().length

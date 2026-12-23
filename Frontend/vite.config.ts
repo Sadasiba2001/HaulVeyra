@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       setupFiles: './src/test/setup.ts',
       restoreMocks: true,
+      testTimeout: 20_000,
       env: { TZ: 'Asia/Kolkata' },
     },
   }

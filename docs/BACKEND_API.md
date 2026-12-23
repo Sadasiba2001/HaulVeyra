@@ -224,10 +224,18 @@ Returns routes without weather or risk. Most clients should use [trip planning](
 - The cargo limit only catches typing mistakes. It is not a legal limit.
 - The US check uses simple rectangles, so places just over the border can pass it. Routes that leave the country are removed later.
 
+The departure must be in the future, so the examples calculate it. Run this first in Bash, with Python available. It sets a departure 24 hours from now:
+
+```bash
+DEPARTURE_TIME=$(python -c "from datetime import datetime, timedelta, timezone; print((datetime.now(timezone.utc) + timedelta(days=1)).isoformat(timespec='seconds'))")
+```
+
+The dates in the example responses come from an earlier request.
+
 ```bash
 curl -X POST http://127.0.0.1:8001/api/v1/routing/routes/ \
   -H "Content-Type: application/json" \
-  -d '{"origin":{"latitude":41.8781,"longitude":-87.6298},"destination":{"latitude":39.7392,"longitude":-104.9903},"departure_time":"2026-12-22T08:00:00-06:00","cargo_weight_lb":35000}'
+  -d '{"origin":{"latitude":41.8781,"longitude":-87.6298},"destination":{"latitude":39.7392,"longitude":-104.9903},"departure_time":"'"$DEPARTURE_TIME"'","cargo_weight_lb":35000}'
 ```
 
 ```json
@@ -285,10 +293,12 @@ It takes all fields from [truck routes](#truck-routes), and:
 |---|---|---|---|---|
 | `checkpoint_interval_miles` | integer | No | 25 | 10, 25 or 50 |
 
+This uses `DEPARTURE_TIME` from [truck routes](#truck-routes):
+
 ```bash
 curl -X POST http://127.0.0.1:8001/api/v1/trips/plan/ \
   -H "Content-Type: application/json" \
-  -d '{"origin":{"latitude":41.8781,"longitude":-87.6298},"destination":{"latitude":39.7684,"longitude":-86.1581},"departure_time":"2026-12-22T08:00:00-06:00","cargo_weight_lb":35000,"checkpoint_interval_miles":25}'
+  -d '{"origin":{"latitude":41.8781,"longitude":-87.6298},"destination":{"latitude":39.7684,"longitude":-86.1581},"departure_time":"'"$DEPARTURE_TIME"'","cargo_weight_lb":35000,"checkpoint_interval_miles":25}'
 ```
 
 ```json

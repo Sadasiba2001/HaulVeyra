@@ -76,6 +76,19 @@ class RouteComparisonTests(SimpleTestCase):
         self.assertEqual(comparison.recommended_route_id, 'route-2')
         self.assertIn('travel time: 2 h 0 min compared with 3 h 30 min', comparison.explanation)
 
+    def test_compares_travel_time_in_seconds(self) -> None:
+        slower = create_assessment('route-1', [LOW, LOW], distances=[0, 50], hours=7220 / 3600)
+        faster = create_assessment('route-2', [LOW, LOW], distances=[0, 60], hours=7190 / 3600)
+
+        comparison = compare_routes([slower, faster])
+
+        self.assertEqual(get_order(comparison), ['route-2', 'route-1'])
+        self.assertEqual(
+            comparison.explanation,
+            'Recommended over route-1 on travel time: '
+            '1 h 59 min 50 s compared with 2 h 0 min 20 s.',
+        )
+
     def test_uses_distance_and_then_provider_order_for_remaining_ties(self) -> None:
         longer = create_assessment('route-1', [LOW, LOW], distances=[0, 60])
         shorter = create_assessment('route-2', [LOW, LOW], distances=[0, 50])

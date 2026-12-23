@@ -24,7 +24,7 @@ The full contract is in [BACKEND_API.md](BACKEND_API.md). This guide explains ho
 The web application does not need it when both parts share one origin:
 
 - **During development**, the Vite server forwards `/api` to `BACKEND_PROXY_TARGET`.
-- **In production**, let the web server send `/api` to the backend. This is the recommended setup.
+- **In production**, let the web server send `/api` to the backend. The current deployment does this with `Frontend/vercel.json`.
 - **For separate domains**, set `VITE_API_BASE_URL` to the full API address, and enable CORS on the backend for the frontend's exact origin. Also expose the `Retry-After` and `X-Request-ID` headers, because browsers hide them from scripts by default.
 
 ### Timeouts

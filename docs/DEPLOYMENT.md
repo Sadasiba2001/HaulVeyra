@@ -1,14 +1,29 @@
 # Deployment
 
-HaulVeyra has not been deployed. This document lists what is needed first, and what has not been tested.
+HaulVeyra runs as a public demonstration on free plans. This document describes that deployment, the production settings, and what is still open before wider use.
 
-## Before you deploy
+## Current deployment
 
-**Do not deploy publicly until the provider terms are confirmed.**
+Checked on 2026-12-23.
+
+| Part | Where | Details |
+|---|---|---|
+| Frontend | Vercel, [frontend-eight-jet-50.vercel.app](https://frontend-eight-jet-50.vercel.app) | Static build of `Frontend` |
+| API | Render, `haulveyra.onrender.com` | Django, served by gunicorn |
+| Connection | `Frontend/vercel.json` | Vercel passes `/api/` requests to Render, so the browser uses one origin and CORS is not needed |
+
+- The free Render service sleeps when unused. The first request after a pause can take about a minute.
+- If the API address changes, update `Frontend/vercel.json` and deploy the frontend again.
+- The build and start commands and the environment variables are set in the Render dashboard, not in this repository. `gunicorn` is not in `requirements.txt`, so the Render build has to install it.
+- `/admin/` can be reached publicly on the Render address and shows the Django login page. The project does not use it; see [Database and static files](#database-and-static-files).
+
+## Provider terms
+
+**Confirm these terms before using the application beyond a demonstration.** The TomTom question below is still open.
 
 | Provider | Position |
 |---|---|
-| TomTom | **A public application appears to need a Subscription Plan.** The [terms](https://docs.tomtom.com/legal/terms-and-conditions) of 1 December 2026 allow free access for "Evaluation Use" only, which they define as internal evaluation and testing (clause 2.2). Use in an application for end users needs an accepted Subscription Plan (2.1) and an end user agreement (12). The [FAQ](https://docs.tomtom.com/platform/documentation/status-and-support/faqs) says commercial applications are allowed "even as part of the free evaluation", which does not match. Ask TomTom before publishing |
+| TomTom | **A public application appears to need a Subscription Plan.** The [terms](https://docs.tomtom.com/legal/terms-and-conditions) of 1 December 2026 allow free access for "Evaluation Use" only, which they define as internal evaluation and testing (clause 2.2). Use in an application for end users needs an accepted Subscription Plan (2.1) and an end user agreement (12). The [FAQ](https://docs.tomtom.com/platform/documentation/status-and-support/faqs) says commercial applications are allowed "even as part of the free evaluation", which does not match. Ask TomTom before wider use |
 | Open-Meteo | The free API is for [non-commercial use](https://open-meteo.com/en/terms) only, so no advertising or subscriptions. Credit is required. Limits are 600 calls a minute, 5,000 an hour, 10,000 a day and 300,000 a month |
 | OpenFreeMap | [Public and commercial use](https://openfreemap.org/) is allowed without request limits. Credit is required. There is no availability guarantee, and the service [may stop without notice](https://openfreemap.org/tos/) |
 | Geoapify | The free plan can be used in production within its limits, according to its [pricing page](https://www.geoapify.com/pricing/). Its terms mention some limitations |
@@ -44,7 +59,7 @@ The result is in `Frontend/dist`. Any static web server can serve it.
 
 `VITE_API_BASE_URL` is read when the application is built, so build again after changing it. `BACKEND_PROXY_TARGET` is only for the local Vite servers and has no effect in production.
 
-An example for nginx with one domain. It has not been tested:
+The current deployment uses one domain through Vercel. An example for nginx, which has not been tested:
 
 ```nginx
 location /api/ {
@@ -118,7 +133,7 @@ With production-like settings this gives no errors, and two warnings about inclu
 | WSGI | `config.wsgi:application` |
 | ASGI | `config.asgi:application` |
 
-The code is synchronous, so a WSGI server with threads is the natural choice. No production server is in `requirements.txt`; one has to be chosen and tested.
+The code is synchronous, so a WSGI server with threads is the natural choice. The current deployment uses gunicorn, which is not in `requirements.txt`.
 
 - Run it from the `Backend` folder.
 - Set its request timeout above 60 seconds, because a trip can take that long. The proxy needs the same.
@@ -129,7 +144,7 @@ The code is synchronous, so a WSGI server with threads is the natural choice. No
 
 The API does not use the database. SQLite is configured for Django's built-in apps, and `python manage.py migrate` creates the tables.
 
-`STATIC_ROOT` is not set, and only Django's admin has static files. Admin is available at `/admin/` but the project does not use it. Remove the route or block it before deploying.
+`STATIC_ROOT` is not set, and only Django's admin has static files. Admin is available at `/admin/` but the project does not use it. Remove the route or block it; it is still public in the current deployment.
 
 ## Logging
 
@@ -167,12 +182,16 @@ Daily and monthly quotas of TomTom and Geoapify are not tracked. Watch them in t
 ## Not yet done or tested
 
 - Provider terms for a public application
-- CORS, needed only when the frontend runs on another domain
-- The frontend on a real web server, and a Content Security Policy
-- A production server, several processes, Redis, or a real HTTPS proxy
+- Blocking or removing `/admin/`
+- CORS, needed only when the browser calls the API on another domain
+- A Content Security Policy
+- `TRUSTED_PROXY_COUNT` behind Vercel and Render, which the rate limits depend on. The Render address also answers directly, without going through Vercel
+- Several server processes, or Redis
 - Load testing
 
 ## Checklist
+
+For a new deployment, or before wider use of the current one:
 
 1. Confirm the provider terms, and choose a TomTom plan that covers public use.
 2. Choose and test an application server.
